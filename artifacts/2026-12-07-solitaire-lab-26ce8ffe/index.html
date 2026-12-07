@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#103d31">
+<title>Solitaire Tasting Room — Ten Playable Games</title>
+<style>
+:root{font:17px/1.45 system-ui,sans-serif;color:#fff9e8;background:#103d31;color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 70% 22%,#245c48,transparent 65%)}main,header{max-width:900px;margin:auto;padding:16px}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #618071}.brand,.eyebrow{color:#f2d89b;font-weight:760;letter-spacing:.13em;font-size:.73rem}button,a{font:inherit}button{background:#21533f;color:#fff9e8;border:1px solid #849f88;border-radius:9px;min-height:44px;padding:5px 12px;cursor:pointer}button:disabled{opacity:.55;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #ffc95e;outline-offset:2px}.gold{background:#f4d893;color:#213b2d}.hero{max-width:640px;margin:18px 0}h1,h2,h3{font-family:Georgia,serif;font-weight:normal;line-height:1.08;margin:.3em 0}h1{font-size:clamp(2rem,7vw,3.8rem)}h2{font-size:1.7rem}p{margin:.5em 0}.muted,small{color:#d2dfd2}.shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px}.tile,.tray{background:#153e32;border:1px solid #617c65;border-radius:12px;padding:14px}.tile{display:flex;flex-direction:column}.tile .actions{margin-top:auto;padding-top:12px}.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tray{margin:16px 0}.num{font-variant-numeric:tabular-nums;color:#e5c985}.scene{overflow-x:auto;padding:6px 2px 12px}.grid{display:grid;gap:5px;grid-template-columns:repeat(var(--n),minmax(0,1fr));max-width:calc(var(--n)*85px);margin:8px auto}.pile{min-width:0;text-align:center}.trail{font-size:.76rem;line-height:1.25;color:#deeadc;overflow-wrap:anywhere;letter-spacing:.04em;margin-bottom:3px}.card{width:100%;padding:0;min-height:44px;aspect-ratio:1/1.23;background:#fff8e9;color:#142c24;font:bold clamp(18px,4.6vw,32px)/1 Georgia,serif;border:1px solid #d5cfba;display:grid;place-content:center;box-shadow:0 2px 3px #07271b55}.card.red{color:#a52e42}.card.empty{border:1px dashed #7e9e89;background:#163e31;color:#cbd9c8}.card.back{background:repeating-linear-gradient(45deg,#305461 0 4px,#49717a 4px 6px);color:transparent}.card:disabled{opacity:1}.card.pick{outline:3px solid #fac343;outline-offset:-3px;background:#ffe8b1}.card small{font:600 .65rem system-ui;color:inherit;margin-top:3px}.peaks{grid-template-columns:repeat(20,minmax(0,1fr));gap:2px;max-width:680px}.peaks .card{grid-column-end:span 2;font-size:clamp(16px,4vw,27px)}.status{min-height:1.5em;color:#ffe4a8}.section{font-size:.77rem;letter-spacing:.08em;text-transform:uppercase;color:#c8d9cb;margin:.8rem 0 .1rem}dialog{background:#fff8e9;color:#203e30;border:0;border-radius:14px;max-width:min(420px,94vw);padding:20px}dialog::backdrop{background:#001d16ad}dialog a{color:#165b41}dialog button{margin-top:12px}nav{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.mini{font-size:.88rem}footer{margin-top:20px;color:#c0d0c3}.topline{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.topline h1{font-size:2.1rem}@media(max-width:450px){main,header{padding:10px}.grid{gap:3px}.peaks{gap:1px}.card{border-radius:5px}.trail{font-size:.71rem}}
+</style>
+<header><span class="brand">♠ &nbsp; SOLITARIOS</span><nav><button id="catalog">Colección</button><button id="picks">Mis 3 · 0</button></nav></header>
+<main id="app"></main><dialog id="modal"><div id="body"></div><button id="close">Cerrar</button></dialog>
+<script>
+'use strict';
+const games={
+ peaks:['Tres Picos','Descubrimiento','Destapa tres cumbres con cadenas de cartas.','Toca una carta libre un valor mayor o menor que la base. El as conecta con el rey. Una carta se descubre al quitar las dos que la cubren. Roba si lo necesitas. Vacía los tres picos; el mazo puede sobrar.','tri-peaks'],
+ monte:['Montecarlo','Parejas','Encuentra vecinos y decide cuándo reunir la mesa.','Toca dos cartas del mismo valor que se toquen por lado o esquina. Los huecos no cuentan como vecinos. Reagrupar compacta de izquierda a derecha y rellena desde el mazo. Retira las 52 cartas.','monte-carlo'],
+ calc:['Cálculo','Estrategia','Cuatro secuencias numéricas y cuatro reservas.','Las bases avanzan de uno, dos, tres o cuatro en cuatro, sin importar el palo; después de 13 vuelves al as. Cada base indica el valor que espera. Toca la carta del mazo o la superior de una reserva y después una base. Solo la carta del mazo puede aparcarse en una reserva. Completa las cuatro bases.','calculation'],
+ golf:['Golf','Cadenas','Siete calles abiertas: elige qué columna liberar.','Juega la carta superior de cualquier columna si difiere en un valor de la base. Esta variante conecta as y rey. Robar cambia la base; solo hay una vuelta. Vacía las siete columnas.','golf'],
+ aces:['Ases arriba','Descarte','Conserva el as mientras despejas cuatro columnas.','Toca una carta superior si otra columna muestra una carta mayor de su palo. El as es la más alta. Para mover a un hueco, selecciona una carta no descartable y toca el hueco; también puedes tocar primero el hueco y luego cualquier carta superior. Reparte cuatro desde el mazo. Ganas al quedar solo los cuatro ases.','aces-up'],
+ eleven:['Los onces','Parejas','Un tablero pequeño con dos formas de retirar cartas.','Toca dos cartas numéricas que sumen 11 (as = 1), o selecciona una jota, una reina y un rey en cualquier orden. Los palos no importan. Los espacios se rellenan automáticamente. Retira toda la baraja.','https://solitaire.city/elevens-strategy'],
+ hole:['Agujero negro','Planificación','Todo a la vista, sin mazo para rescatarte.','El as de picas inicia la base. Elige la carta superior de uno de los 17 paquetes si es un valor mayor o menor. Rey y as conectan. No puedes mover entre paquetes. Absorbe las otras 51 cartas.','black-hole'],
+ nest:['Néstor','Parejas','Empareja extremos sin enterrar la pareja que te falta.','Junta dos cartas superiores del mismo valor, o una superior con una de las cuatro reservas. En esta muestra también se pueden emparejar dos reservas. Cada columna inicial contiene seis valores distintos. Vacía las columnas y reservas.','nestor'],
+ seasons:['Cuatro estaciones','Construcción','Un valor inicial distinto cambia las cuatro bases.','Las cuatro bases empiezan por el valor de la primera carta de base y suben por palo (rey → as). En las cinco pilas de la cruz puedes bajar de uno en uno sin importar el palo (as → rey). Mueve una carta superior o el descarte a una pila o base; cualquier carta llena un hueco. Un solo recorrido del mazo.','four-seasons'],
+ accordion:['Acordeón','Compresión','Comprime una fila entera hasta dejar una sola pila.','Toca una pila y luego la anterior o la tercera anterior, si sus cartas superiores comparten valor o palo. Se mueve la pila completa. Lee de izquierda a derecha y continúa en la fila siguiente: los números indican posiciones. Reduce las 52 pilas a una.','accordion']
+};
+const recommended=['peaks','monte','calc'],marks=['♠','♥','♦','♣'],suitNames=['picas','corazones','diamantes','tréboles'],R=c=>c%13+1,S=c=>Math.floor(c/13),V=n=>['','A','2','3','4','5','6','7','8','9','10','J','Q','K'][n],symbol=c=>V(R(c))+marks[S(c)],last=p=>p.at(-1),near=(a,b)=>[1,12].includes(Math.abs(R(a)-R(b))),cycle=n=>(n-1)%13+1;
+const peak=[[3,9,15],[2,4,8,10,14,16],[1,3,5,7,9,11,13,15,17],[0,2,4,6,8,10,12,14,16,18]].flatMap((xs,y)=>xs.map(x=>({x,y})));
+function shuffled(){let d=Array.from({length:52},(_,i)=>i);for(let i=51;i;i--){let j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
+function deal(id){let d=shuffled(),g={id,p:[],stock:d,w:[],f:[[],[],[],[]],gone:[],moves:0};const piles=(n,h)=>Array.from({length:n},()=>d.splice(0,h));
+ switch(id){
+ case 'peaks':g.p=piles(28,1);g.w.push(d.pop());break;
+ case 'golf':g.p=piles(7,5);g.w.push(d.pop());break;
+ case 'hole':g.w=d.splice(d.indexOf(0),1);g.p=piles(17,3);break;
+ case 'monte':g.p=piles(25,1);break;
+ case 'eleven':g.p=piles(9,1);break;
+ case 'aces':g.p=piles(4,1);break;
+ case 'accordion':g.p=piles(52,1);break;
+ case 'nest':for(let i=0;i<8;i++){let p=[];while(p.length<6){let j=d.findIndex(c=>!p.some(t=>R(c)===R(t)));if(j<0)return deal(id);p.push(d.splice(j,1)[0])}g.p.push(p)}g.p.push(...piles(4,1));break;
+ case 'seasons':g.p=piles(5,1);{let c=d.pop();g.base=R(c);g.f[S(c)].push(c)}break;
+ case 'calc':g.p=piles(4,0);for(let i=0;i<4;i++)g.f[i]=d.splice(d.findIndex(c=>R(c)===i+1),1);break;
+ }return g}
+const peakOpen=(g,i)=>!peak.some(({x,y},j)=>y===peak[i].y+1&&Math.abs(x-peak[i].x)===1&&g.p[j].length);
+const exposedCard=(g,key)=>key==='w'?last(g.w):key==='s'?last(g.stock):last(g.p[+key.slice(1)]);
+const take=(g,key)=>key==='w'?g.w.pop():key==='s'?g.stock.pop():g.p[+key.slice(1)].pop();
+function won(g){if(g.id==='accordion')return g.p.length===1;if(g.id==='aces')return !g.stock.length&&g.p.every(p=>p.length===1&&R(p[0])===1);if(['seasons','calc'].includes(g.id))return g.f.every(p=>p.length===13);return g.p.every(p=>!p.length)&&(!['eleven','monte'].includes(g.id)||!g.stock.length)}
+// Each action lists the controls that take part, in tap order.
+function legal(g){const top=exposedCard,id=g.id,a=[],ids=g.p.map((p,i)=>'p'+i),live=ids.filter(k=>top(g,k)!=null),add=(...ks)=>a.push(ks);
+ if(['peaks','golf','hole'].includes(id)){for(const k of live)if((id!=='peaks'||peakOpen(g,+k.slice(1)))&&near(top(g,k),last(g.w)))add(k);if(g.stock.length)add('draw')}
+ if(['nest','eleven','monte'].includes(id)){for(let i=0;i<live.length;i++)for(let j=i+1;j<live.length;j++){let l=live[i],r=live[j],u=+l.slice(1),v=+r.slice(1),x=R(top(g,l)),y=R(top(g,r));
+ if(id==='eleven'?x+y===11:x===y&&(id!=='monte'||(Math.abs(u%5-v%5)<=1&&Math.abs(Math.floor(u/5)-Math.floor(v/5))<=1)))add(l,r);
+ if(id==='eleven'&&x>=11&&y>=11&&x!==y)for(let k=j+1;k<live.length;k++){let z=R(top(g,live[k]));if(z>=11&&z!==x&&z!==y)add(l,r,live[k])}
+ }if(id==='monte'){let first=g.p.findIndex(p=>!p.length);if(first>=0&&(g.stock.length||g.p.slice(first+1).some(p=>p.length)))add('pack')}}
+ if(id==='aces'){const high=c=>R(c)===1?14:R(c);for(const l of live){let x=top(g,l);if(live.some(r=>S(top(g,r))===S(x)&&high(top(g,r))>high(x)))add(l);for(const r of ids)if(!g.p[+r.slice(1)].length)add(l,r)}if(g.stock.length)add('draw')}
+ if(id==='accordion')for(let i=1;i<ids.length;i++)for(let step of [1,3]){let j=i-step;if(j>=0&&(R(top(g,ids[i]))===R(top(g,ids[j]))||S(top(g,ids[i]))===S(top(g,ids[j]))))add(ids[i],ids[j])}
+ if(id==='seasons'||id==='calc'){let starts=[...live];if(id==='calc'&&g.stock.length)starts.push('s');if(id==='seasons'&&g.w.length)starts.push('w');
+ for(const l of starts){let c=top(g,l);g.f.forEach((f,i)=>{if(f.length===13)return;let next=id==='calc'?cycle((i+1)*(f.length+1)):cycle(g.base+f.length);if(R(c)===next&&(id==='calc'||S(c)===i))add(l,'f'+i)});
+ for(const r of ids){if(r===l)continue;let dest=top(g,r);if(id==='calc'?l==='s':dest==null||cycle(R(c)+1)===R(dest))add(l,r)}
+ }if(id==='seasons'&&g.stock.length)add('draw')}
+ return a}
+function apply(g,m){let [l,r]=m,id=g.id;
+ if(l==='draw'){if(id==='aces')g.p.forEach(p=>p.push(g.stock.pop()));else g.w.push(g.stock.pop())}
+ else if(l==='pack'){g.p=g.p.filter(p=>p.length);while(g.p.length<25)g.p.push(g.stock.length?[g.stock.pop()]:[])}
+ else if(['peaks','golf','hole'].includes(id))g.w.push(take(g,l));
+ else if(['nest','eleven','monte'].includes(id)){for(let k of m)g.gone.push(take(g,k));if(id==='eleven')for(let k of m)if(g.stock.length)g.p[+k.slice(1)].push(g.stock.pop())}
+ else if(id==='accordion'){g.p[+r.slice(1)].push(...g.p.splice(+l.slice(1),1)[0])}
+ else if(!r)g.gone.push(take(g,l));else (r[0]==='f'?g.f:g.p)[+r.slice(1)].push(take(g,l));g.moves++}
+const store='solitarios-tasting-26ce8ffe',app=document.querySelector('#app'),modal=document.querySelector('#modal');let data={saves:{},votes:[],large:false},id=null,selected=[],notice='',onlyPicks=false;
+try{Object.assign(data,JSON.parse(localStorage.getItem(store))||{})}catch{}
+function save(){try{localStorage.setItem(store,JSON.stringify(data))}catch{}}
+function btn(text,fn,cls=''){let b=document.createElement('button');b.type='button';b.textContent=text;b.className=cls;b.onclick=fn;return b}
+function node(tag,cls='',text=''){let e=document.createElement(tag);e.className=cls;e.textContent=text;return e}
+function info(title,text,extra){let body=document.querySelector('#body');body.replaceChildren(node('h2','',title),node('p','',text));if(extra)body.append(extra);modal.showModal()}
+function source(k){let s=games[k][4],a=node('a','','Consultar reglas de referencia ↗');a.href=s.startsWith('https:')?s:`https://www.bvssolitaire.com/rules/${s}.htm`;a.target='_blank';a.rel='noopener noreferrer';return a}
+function vote(k){let idx=data.votes.indexOf(k);if(idx>=0)data.votes.splice(idx,1);else if(data.votes.length<3)data.votes.push(k);else return info('Ya tienes tres','Quita uno de tu selección antes de añadir otro.');save();render()}
+function star(k){let on=data.votes.includes(k),b=btn(on?'★ Elegido':'☆ Elegir',()=>vote(k),'mini');b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',(on?'Quitar ':'Elegir ')+games[k][0]);return b}
+function start(k){id=k;selected=[];notice='';if(!data.saves[k])fresh();render();window.scrollTo(0,0)}
+function fresh(){let g;do{g=deal(id)}while(!legal(g).some(m=>!['draw','pack'].includes(m[0])));data.saves[id]={g,h:[]};selected=[];notice='';save()}
+function gallery(){let hero=node('div','hero');hero.append(node('span','eyebrow','LABORATORIO  /  01—10'),node('h1','',onlyPicks?'Tu selección':'Diez mesas, tres plazas.'),node('p','muted',onlyPicks?'Tus favoritos se guardan en este navegador.':'Prueba diez solitarios y elige los tres que llevarías a la app. Cada mesa conserva su partida.'));app.append(hero);
+ let tray=node('div','tray');tray.append(node('span','eyebrow',`TU TERNA  /  ${data.votes.length} DE 3`),node('p','',data.votes.map(k=>games[k][0]).join('  ·  ')||'Todavía no has elegido ninguno.'));if(onlyPicks&&data.votes.length)tray.append(btn('Ver lista para compartir',()=>info('Mi selección',data.votes.map((k,i)=>`${i+1}. ${games[k][0]}`).join(' · '))));app.append(tray);
+ if(!onlyPicks)app.append(node('p','muted','Ruta sugerida: empieza por Tres Picos, Montecarlo y Cálculo para probar tres estilos distintos.'));
+ let shelf=node('div','shelf');app.append(shelf);Object.keys(games).filter(k=>!onlyPicks||data.votes.includes(k)).forEach(k=>{let [name,group,pitch]=games[k],tile=node('article','tile'),a=node('div','actions');tile.append(node('span','eyebrow',`${String(Object.keys(games).indexOf(k)+1).padStart(2,'0')}  /  ${group.toUpperCase()}`),node('h2','',name),node('p','muted',pitch),a);a.append(btn(data.saves[k]?'Volver a la mesa':'Jugar',()=>start(k),'gold'),star(k));shelf.append(tile)});app.append(node('footer','','Prototipo jugable · Sin cuentas ni envíos de votos.'))}
+function pick(k){let g=data.saves[id].g,all=legal(g),unordered=['eleven','monte','nest'].includes(id);
+ if(selected.includes(k)){selected=selected.filter(x=>x!==k);notice='';return render()}
+ let trial=[...selected,k],fits=(m,t)=>unordered?t.every(x=>m.includes(x)):t.every((x,i)=>m[i]===x);
+ let complete=all.find(m=>m.length===trial.length&&fits(m,trial));
+ if(id==='aces'&&selected.length===1&&!g.p[+selected[0].slice(1)]?.length&&k[0]==='p')complete=all.find(m=>m[0]===k&&m[1]===selected[0])||complete;
+ if(complete)return play(complete);
+ if(all.some(m=>fits(m,trial))){selected=trial;notice='Elige la siguiente carta o el destino.'}
+ else if(id==='aces'&&k[0]==='p'&&!g.p[+k.slice(1)].length){selected=[k];notice='Elige la carta que quieres mover aquí.'}
+ else if(all.some(m=>fits(m,[k]))){selected=[k];let single=all.find(m=>m.length===1&&m[0]===k);if(single)return play(single);notice='Selección cambiada. Elige el destino o la pareja.'}
+ else{selected=[];notice='Esa jugada no está disponible.'}render()}
+function play(m){let s=data.saves[id];s.h.push(JSON.stringify(s.g));if(s.h.length>40)s.h.shift();apply(s.g,m);selected=[];notice='';save();render()}
+function card(c,k,opts={}){let empty=c==null,b=btn(opts.back?'◆':empty?(opts.blank||'·'):symbol(c),()=>pick(k),'card '+(opts.back?'back':empty?'empty':S(c)===1||S(c)===2?'red':'')+(selected.includes(k)?' pick':''));b.disabled=!!opts.disabled;b.dataset.key=k;b.setAttribute('aria-label',opts.back?'Carta cubierta':(opts.label?opts.label+' · ':'')+(empty?'Vacío':`${V(R(c))} de ${suitNames[S(c)]}`));if(opts.small)b.append(node('small','',opts.small));return b}
+function grid(n){let el=node('div','grid');el.style.setProperty('--n',n);return el}
+function playView(){let {g,h}=data.saves[id],all=legal(g),meta=games[id],finished=won(g),topbar=node('div','topline');topbar.append(node('h1','',meta[0]),star(id));app.append(node('span','eyebrow',`MESA DE PRUEBA  /  ${meta[1].toUpperCase()}`),topbar,node('p','muted',meta[2]));
+ let bar=node('div','actions');let undo=btn('Deshacer',()=>{g=data.saves[id].g=JSON.parse(h.pop());selected=[];notice='Movimiento deshecho.';save();render()});undo.disabled=!h.length;bar.append(undo,btn('Nueva',()=>{let yes=btn('Repartir de nuevo',()=>{modal.close();fresh();render()});info('¿Otra partida?',`Se reemplazará solo la mesa de ${meta[0]}.`,yes)}),btn('Reglas',()=>info(meta[0],meta[3],source(id))),btn(data.large?'Cartas normales':'Cartas grandes',()=>{data.large=!data.large;save();render()}));app.append(bar);
+ let tip=node('p','status',finished?'¡Ganaste! Puedes elegir este juego o probar otra mesa.':!all.length?'Sin movimientos. Puedes deshacer o empezar otra partida.':notice||meta[3].split('. ')[0]+'.');tip.setAttribute('role','status');app.append(tip);
+ let scene=node('div','scene'),inner=node('div');scene.append(inner);app.append(scene);if(data.large)inner.style.minWidth='540px';
+ let special=node('div','actions');inner.append(special);
+ if(['peaks','golf','seasons','aces'].includes(id)){let d=btn(id==='aces'?`Repartir 4 · ${g.stock.length}`:`Robar · ${g.stock.length}`,()=>play(['draw']));d.disabled=!g.stock.length||finished;special.append(d)}
+ if(id==='monte'){let pack=btn(`Reagrupar · ${g.stock.length}`,()=>play(['pack']));pack.disabled=!all.some(m=>m[0]==='pack');special.append(pack)}
+ if(g.w.length){if(id==='seasons'){let b=card(last(g.w),'w',{label:'Descarte'});b.style.width='54px';special.append(b)}else special.append(node('strong','',`Base: ${symbol(last(g.w))}`))}
+ if(id==='calc'&&g.stock.length){special.append(node('span','','Mazo:'));let b=card(last(g.stock),'s',{label:'Carta del mazo'});b.style.width='54px';special.append(b)}
+ if(['seasons','calc'].includes(id)){inner.append(node('div','section','Bases · el número pequeño indica qué sigue'));let f=grid(4);g.f.forEach((p,i)=>{let next=id==='calc'?cycle((i+1)*(p.length+1)):cycle(g.base+p.length);f.append(card(last(p),'f'+i,{blank:marks[i],label:'Base '+(i+1),small:p.length===13?'Lista':'→ '+V(next)+(id==='seasons'?marks[i]:'')}))});inner.append(f)}
+ inner.append(node('div','section',id==='accordion'?'Lee por filas, de izquierda a derecha':id==='nest'?'Ocho columnas y cuatro reservas':id==='calc'?'Reservas':id==='hole'?'17 paquetes · cartas visibles': 'Mesa'));
+ let n={peaks:10,golf:7,hole:6,monte:5,aces:4,nest:4,eleven:3,accordion:6,seasons:3,calc:4}[id],board=grid(n);if(id==='peaks')board.classList.add('peaks');inner.append(board);
+ g.p.forEach((p,i)=>{let k='p'+i,c=last(p),back=id==='peaks'&&p.length&&!peakOpen(g,i),wrap=node('div','pile'),b=card(c,k,{back,disabled:back||finished||(!p.length&&!['aces','seasons','calc'].includes(id)),label:`Pila ${i+1}`,small:id==='accordion'?String(i+1):null});
+ if(id==='peaks'){if(!p.length)return;b.style.gridRow=peak[i].y+1;b.style.gridColumnStart=peak[i].x+1;board.append(b);return}
+ if(id==='seasons'){let pos=[1,3,4,5,7][i];wrap.style.gridRow=Math.floor(pos/3)+1;wrap.style.gridColumn=pos%3+1}
+ if(id==='nest'&&i>=8)wrap.append(node('div','trail','Reserva'));
+ if(p.length>1&&!['aces','accordion'].includes(id))wrap.append(node('div','trail',p.slice(0,-1).map(symbol).join(' ')));
+ if(id==='aces'&&p.length>1)wrap.append(node('div','trail',`${p.length-1} debajo`));wrap.append(b);board.append(wrap)});
+ app.append(node('footer','',`Jugadas: ${g.moves} · Guardado local en este navegador`))}
+function render(){app.replaceChildren();document.querySelector('#picks').textContent=`Mis 3 · ${data.votes.length}`;if(id)playView();else gallery()}
+document.querySelector('#close').onclick=()=>modal.close();
+for(let [key,flag] of [['catalog',false],['picks',true]])document.querySelector('#'+key).onclick=()=>{id=null;onlyPicks=flag;selected=[];render();window.scrollTo(0,0)};
+render();
+</script></html>
