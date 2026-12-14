@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pair Pilot — feedback round 1: mocks and feasibility</title>
+<style>
+:root{--bg:#0f1117;--panel:#171a23;--panel2:#1d2130;--ed:#1e1e1e;--line:#2a2f3f;--fg:#e6e8ef;--dim:#9aa0b4;--mute:#6c7086;--accent:#7c5cff;--blue:#89b4fa;--green:#a6e3a1;--yellow:#f9e2af;--red:#f38ba8;--peach:#fab387;--mauve:#cba6f7}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif}
+a{color:var(--blue)}
+code,kbd,pre,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+kbd{background:var(--panel2);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:.85em}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+header.top{padding:40px 0 18px}
+header.top h1{margin:0 0 6px;font-size:clamp(26px,4vw,38px);letter-spacing:-.01em}
+header.top p{color:var(--dim);max-width:820px;margin:0}
+nav.toc{position:sticky;top:0;z-index:20;background:rgba(15,17,23,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:8px;padding-bottom:8px}
+nav.toc a{white-space:nowrap;color:var(--dim);text-decoration:none;font-size:13px;padding:4px 10px;border-radius:999px;border:1px solid var(--line)}
+nav.toc a:hover{color:var(--fg);border-color:#45475a}
+section{padding:34px 0;border-bottom:1px solid var(--line)}
+section h2{margin:0 0 4px;font-size:24px}
+.ask{color:var(--dim);border-left:3px solid var(--accent);padding:4px 12px;margin:10px 0 16px;font-style:italic;max-width:900px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:22px;align-items:start}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.grid2>*{min-width:0}
+.take h3,.feas h3{font-size:15px;margin:14px 0 6px;color:var(--fg)}
+.take p,.take li{color:#cfd3e0}
+.take ul{padding-left:18px;margin:6px 0}
+.feas{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px}
+.feas .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--line)}
+.c-xs{background:rgba(166,227,161,.12);color:var(--green);border-color:rgba(166,227,161,.35)}
+.c-s{background:rgba(137,180,250,.12);color:var(--blue);border-color:rgba(137,180,250,.35)}
+.c-m{background:rgba(249,226,175,.12);color:var(--yellow);border-color:rgba(249,226,175,.35)}
+.c-l{background:rgba(243,139,168,.12);color:var(--red);border-color:rgba(243,139,168,.35)}
+.feas p{margin:4px 0;color:var(--dim);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--panel2);color:var(--dim);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+tr:last-child td{border-bottom:none}
+.tablewrap{overflow-x:auto}
+.mock{background:#11111b;border:1px solid #45475a;border-radius:10px;overflow:hidden;position:relative;font-size:13px}
+.mock .cap{font-size:11px;color:var(--mute);padding:6px 10px;border-top:1px solid #313244;background:#141522}
+.mtoolbar{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px;border-bottom:1px solid #313244;background:#141522;align-items:center}
+.btn{background:#2a2b3d;border:1px solid #45475a;color:#cdd6f4;border-radius:6px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{background:#34364c}
+.btn.on{background:#45475a;border-color:#7f849c}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn svg,.ib svg{width:15px;height:15px}
+.seg{display:inline-flex;border:1px solid #45475a;border-radius:6px;overflow:hidden}
+.seg .btn{border:none;border-radius:0}
+.filehead{display:flex;align-items:center;gap:8px;padding:7px 12px;background:#181825;border-bottom:1px solid #313244;font-size:12px;flex-wrap:wrap}
+.filehead .path{font-family:ui-monospace,Menlo,monospace;color:#cdd6f4}
+.filehead .dim{color:var(--mute)}
+.ed{background:var(--ed);font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;line-height:19px;padding:8px 0;position:relative;min-height:220px;white-space:pre;overflow:hidden}
+.ln{display:flex;position:relative}
+.ln .no{width:40px;text-align:right;padding-right:10px;color:#585b70;flex-shrink:0;user-select:none}
+.ln .gut{width:4px;margin-right:10px;flex-shrink:0}
+.ln .tx{flex:1;padding-right:12px}
+.kw{color:#c586c0}.st{color:#ce9178}.nu{color:#b5cea8}
+.caret{display:inline-block;width:2px;height:15px;background:#f5c2e7;vertical-align:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.sub{position:absolute;left:6%;right:6%;bottom:12px;text-align:center;font:14px/1.35 -apple-system,sans-serif;pointer-events:none}
+.sub span{display:inline-block;background:rgba(0,0,0,.78);color:#fff;padding:4px 10px;border-radius:5px;margin-top:3px;max-width:100%;white-space:normal}
+.player{display:flex;align-items:center;gap:6px;padding:7px 10px;border-top:1px solid #313244;background:#181825}
+.ib{width:28px;height:24px;border:1px solid #45475a;border-radius:5px;background:#2a2b3d;color:#cdd6f4;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;flex-shrink:0}
+.ib.pp{background:var(--blue);color:#11111b;border:none}
+.status{color:var(--dim);font-size:11px;white-space:nowrap}
+.tl{flex:1;height:8px;position:relative;margin:0 8px;display:flex;gap:3px;min-width:60px}
+.tl .segm{height:100%;background:#313244;border-radius:2px;position:relative;cursor:pointer}
+.tl .segm .fill{position:absolute;inset:0;background:var(--blue);border-radius:2px;transform-origin:left}
+.tl .segm:hover,.tl .segm:focus{outline:1px solid #7f849c}
+.livebtn{font-size:11px;color:var(--green);white-space:nowrap;display:flex;align-items:center;gap:4px}
+.livebtn .dot{width:7px;height:7px;border-radius:50%;background:var(--red)}
+.ask-box{padding:8px 10px;border-top:1px solid #313244;background:#141522}
+.ask-in{border:1.5px solid var(--blue);border-radius:6px;padding:7px 9px;color:var(--mute);background:#11111b}
+.chip{display:inline-flex;align-items:center;gap:5px;background:#313244;border-radius:999px;padding:1px 9px;font-family:ui-monospace,Menlo,monospace;font-size:11px;color:#cdd6f4;white-space:nowrap}
+.note{font-size:12px;color:var(--mute);margin-top:6px}
+.card-overlay{position:absolute;left:12px;right:12px;top:10px;background:linear-gradient(180deg,rgba(124,92,255,.30),rgba(40,30,80,.92));border:1px solid rgba(124,92,255,.7);border-radius:9px;padding:10px 44px 10px 12px;font:13px -apple-system,sans-serif;white-space:normal;transform:translateY(-130%);opacity:0;transition:transform .35s ease,opacity .35s ease;z-index:3}
+.card-overlay.show{transform:none;opacity:1}
+.card-overlay .k{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--mauve)}
+.card-overlay .t{font-weight:600;font-size:14px;margin:2px 0}
+.card-overlay .m{color:var(--dim);font-size:12px}
+.ring{position:absolute;right:12px;top:12px;width:26px;height:26px}
+.ring circle{fill:none;stroke-width:3}
+.target{outline:1.5px dashed var(--mauve);outline-offset:-1px;background:rgba(203,166,247,.10)}
+.target.pulse{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{background:rgba(203,166,247,.22)}}
+.fileswap{position:absolute;inset:0;background:rgba(17,17,27,.94);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;font:14px -apple-system,sans-serif;white-space:normal;opacity:0;pointer-events:none;transition:opacity .3s;z-index:4}
+.fileswap.show{opacity:1}
+.fileswap .from{color:var(--mute);text-decoration:line-through}
+.fileswap .to{font-family:ui-monospace,Menlo,monospace;font-size:16px;color:var(--fg)}
+.fileswap .why{color:var(--dim);font-size:12.5px;max-width:80%;text-align:center}
+.g-add{background:var(--green)}.g-mod{background:var(--yellow)}
+.t-add{background:rgba(166,227,161,.07)}.t-mod{background:rgba(249,226,175,.07)}
+.del-mark{position:absolute;left:36px;top:-7px;width:16px;height:14px;z-index:2;cursor:help;display:block}
+.del-mark::before{content:"";position:absolute;left:4px;top:2px;border-left:7px solid var(--red);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.ruler{position:absolute;right:0;top:0;bottom:0;width:10px;background:#181825;border-left:1px solid #313244}
+.ruler i{position:absolute;left:2px;right:2px;height:4px;border-radius:1px}
+.diff-del .tx{color:#f5a3b5;text-decoration:line-through;text-decoration-color:rgba(243,139,168,.6)}
+.diff-del{background:rgba(243,139,168,.09)}
+.diff-del .gut{background:var(--red)}
+.tip{position:absolute;z-index:5;background:#1e1e2e;border:1px solid #45475a;border-radius:6px;padding:6px 8px;font-size:11.5px;white-space:pre;display:none;box-shadow:0 6px 18px #000a}
+.nav3{display:grid;grid-template-columns:minmax(0,1fr) 250px;min-height:330px}
+@media(max-width:620px){.nav3{grid-template-columns:1fr}.nav3 .changes{border-left:none;border-top:1px solid #313244}}
+.changes{border-left:1px solid #313244;background:#141522;font-size:12px;overflow:auto;max-height:420px}
+.changes h4{margin:0;padding:8px 10px;font-size:11px;letter-spacing:.08em;color:var(--mute);border-bottom:1px solid #313244;display:flex;justify-content:space-between}
+.fgroup>summary{list-style:none;cursor:pointer;padding:7px 10px;display:flex;gap:6px;align-items:center;border-bottom:1px solid #22243a;font-family:ui-monospace,Menlo,monospace}
+.fgroup>summary::-webkit-details-marker{display:none}
+.fgroup>summary .cnt{margin-left:auto;font-size:11px}
+.add{color:var(--green)}.rem{color:var(--red)}
+.edit-row{padding:6px 10px 6px 22px;border-bottom:1px solid #1d1f30;cursor:pointer}
+.edit-row:hover{background:#1d1f30}
+.edit-row.cur{background:rgba(124,92,255,.16);box-shadow:inset 3px 0 0 var(--accent)}
+.edit-row .ttl{color:#cdd6f4}
+.edit-row .meta{color:var(--mute);font-size:11px}
+.edit-row .peek{display:none;margin-top:5px;background:var(--ed);border-radius:4px;padding:5px 6px;font-family:ui-monospace,Menlo,monospace;font-size:11px;white-space:pre;overflow:hidden}
+.edit-row.cur .peek{display:block}
+.chap-tip{position:absolute;bottom:40px;width:230px;background:#1e1e2e;border:1px solid #45475a;border-radius:8px;box-shadow:0 10px 28px #000c;padding:8px;font-size:11.5px;display:none;z-index:6;white-space:normal}
+.chap-tip .pv{background:var(--ed);border-radius:4px;padding:5px 6px;font-family:ui-monospace,Menlo,monospace;font-size:10.5px;white-space:pre;overflow:hidden;margin-top:5px;line-height:15px}
+.chap-tip b{display:block;color:#fff}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.cmp{grid-template-columns:1fr}}
+.cmp .ed{min-height:170px}
+.typed{background:rgba(245,194,231,.22);border-radius:2px}
+.erased{background:rgba(243,139,168,.25);text-decoration:line-through}
+.counter{font-size:12px;color:var(--dim);padding:6px 10px;border-top:1px solid #313244;background:#141522}
+.counter b{color:var(--fg)}
+.speed{display:inline-flex;align-items:center;border:1px solid #45475a;border-radius:6px;overflow:hidden;flex-shrink:0}
+.speed button{background:#2a2b3d;border:none;color:#cdd6f4;width:24px;height:24px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.speed button:hover{background:#34364c}
+.speed span{min-width:42px;text-align:center;font-size:12px;font-family:ui-monospace,Menlo,monospace;background:#1b1c2b;padding:0 4px;line-height:24px}
+.flash{animation:flash .6s ease}
+@keyframes flash{0%{background:rgba(124,92,255,.5)}100%{background:var(--ed)}}
+.behind{font-size:11px;background:var(--yellow);color:#11111b;border-radius:999px;padding:2px 8px;cursor:pointer;white-space:nowrap;border:none}
+.dim-code .ln{opacity:.4;transition:opacity .4s}
+.think-center{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);background:rgba(17,17,27,.94);border:1px solid #45475a;border-radius:12px;padding:12px 18px;text-align:center;font:14px -apple-system,sans-serif;white-space:normal;box-shadow:0 10px 30px #000a;min-width:230px;max-width:90%}
+.think-center .big{font-size:16px;font-weight:600}
+.think-center .sm{color:var(--dim);font-size:12px;margin-top:4px}
+.dots span{animation:dot 1.2s infinite;opacity:.2}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes dot{40%{opacity:1}}
+.shimmer{background:linear-gradient(90deg,#9aa0b4 0%,#ffffff 45%,#6c7086 55%,#9aa0b4 100%);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 1.8s linear infinite}
+@keyframes sh{from{background-position:200% 0}to{background-position:-200% 0}}
+.topbarline{position:absolute;left:0;right:0;top:0;height:2px;overflow:hidden}
+.topbarline::after{content:"";position:absolute;top:0;bottom:0;width:35%;background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:slide 1.4s ease-in-out infinite}
+@keyframes slide{from{left:-35%}to{left:100%}}
+.ask7{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+.chips-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.chips-row .chip button{background:none;border:none;color:var(--mute);cursor:pointer;padding:0;font-size:12px}
+textarea.ta{width:100%;resize:none;background:#11111b;border:1.5px solid var(--blue);border-radius:7px;color:#e6e8ef;font:14px/1.45 -apple-system,sans-serif;padding:8px 10px;min-height:66px;max-height:150px;overflow-y:auto}
+.ask7 .side{display:flex;flex-direction:column;gap:6px}
+.old-ask{display:flex;gap:6px;align-items:center}
+.old-ask .ask-in{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px}
+.voices{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.voices .v{display:flex;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line);font-size:13px}
+.voices .v:last-child{border-bottom:none}
+.voices .v .nm{flex:1;min-width:0}
+.voices .v .tag{font-size:11px;color:var(--mute)}
+.badge-q{font-size:10.5px;padding:1px 6px;border-radius:4px;background:rgba(166,227,161,.15);color:var(--green)}
+textarea.sample{width:100%;background:#11111b;border:1px solid var(--line);border-radius:6px;color:var(--fg);font:13px -apple-system,sans-serif;padding:7px 9px;resize:vertical;min-height:52px}
+footer{padding:26px 0 40px;color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <h1>Pair Pilot: feedback round 1</h1>
+  <p>My take on each item from a full feature implementation with Pair Pilot. Each section has a clickable mock you can judge on its own, a feasibility estimate and any risks. Estimates assume the Workstreams tile first and a port to standalone PairPilot afterwards, which shares the same design.</p>
+</div></header>
+
+<nav class="toc" aria-label="Sections"><div class="wrap">
+  <a href="#summary">Summary</a><a href="#s1">1 · Edit transitions</a><a href="#s2">2 · Agent change marks</a><a href="#s3">3 · Chapters &amp; navigator</a><a href="#s4">4 · No re-typing</a><a href="#s5">5 · Controls</a><a href="#s6">6 · Thinking</a><a href="#s7">7 · Input box</a><a href="#s8">8 · Better voices</a>
+</div></nav>
+
+<section id="summary"><div class="wrap">
+  <h2>Summary</h2>
+  <p style="color:var(--dim);margin:4px 0 14px">All eight are feasible; none needs engine changes beyond one optional tool parameter. Sizes: <span class="pill c-xs">XS</span> a few hours · <span class="pill c-s">S</span> about half a day to a day · <span class="pill c-m">M</span> 1–2 days · <span class="pill c-l">L</span> 2+ days. Two of your items were both numbered 3, so here they're 3 and 4.</p>
+  <div class="tablewrap"><table>
+    <tr><th>#</th><th>Ask</th><th>Verdict</th><th>Size</th><th>Main risk</th></tr>
+    <tr><td>1</td><td>Clear transitions between edits; narrate before typing</td><td>Yes. A short "chapter card", a camera move to the target lines, then narration, then typing</td><td><span class="pill c-s">S</span></td><td>Adds a few seconds per edit (tunable, skippable)</td></tr>
+    <tr><td>2</td><td>Always see the agent's changes in a file</td><td>Yes. Gutter bars, a light line tint, deletion markers, an overview ruler, and an optional inline diff</td><td><span class="pill c-m">M</span></td><td>Choosing the baseline (the session start is the right default)</td></tr>
+    <tr><td>3</td><td>Edits as chapters, with a Changes navigator grouped by file instead of tabs</td><td>Yes. It builds on the existing timeline beats</td><td><span class="pill c-m">M</span></td><td>Good chapter titles: use the explanation text, or add a short <code>title</code> to the edit tools</td></tr>
+    <tr><td>4</td><td>Don't re-type lines that end up unchanged</td><td>Yes, and it's cheap. Type only the parts of a replacement that actually differ</td><td><span class="pill c-s">S</span></td><td>None significant; the final file is identical</td></tr>
+    <tr><td>5</td><td>Controls: Play/Pause, −/+ speed, "start of this edit", Live, timeline</td><td>Yes. It's simpler than today and drops reverse playback</td><td><span class="pill c-s">S</span></td><td>Replaces earlier player decisions, so a few acceptance tests change</td></tr>
+    <tr><td>6</td><td>Make "Thinking" obvious</td><td>Yes. A centred thinking card with a timer and the last action</td><td><span class="pill c-xs">XS</span></td><td>—</td></tr>
+    <tr><td>7</td><td>Taller input; chips on their own row</td><td>Yes. An auto-growing text box with a chip row above it</td><td><span class="pill c-xs">XS</span></td><td>—</td></tr>
+    <tr><td>8</td><td>Better voices</td><td>Yes, in three tiers: free macOS Premium voices, a local neural voice, or a cloud voice</td><td><span class="pill c-s">S</span> / <span class="pill c-m">M</span></td><td>Cloud voices need a key; the local neural model adds about 80–300 MB</td></tr>
+  </table></div>
+  <h3 style="margin:18px 0 6px;font-size:15px">Suggested order</h3>
+  <p style="color:#cfd3e0;margin:0">Quick wins first (<b>4 → 6 → 7 → 5</b>, about 2 days together). Then <b>1</b>, which fixes most of the "constantly pausing" pain. Then <b>2 → 3</b>, which share the new change data, and <b>8</b> in parallel as a voice-engine setting with a "voice lab" for comparing voices. About 7–9 days in total. Each step can go through the usual grill, after-grill, build and review cycle; this page is the input to that.</p>
+</div></section>
+
+<section id="s1"><div class="wrap">
+  <h2>1 · Clear transitions between edits</h2>
+  <div class="ask">"The agent just jumps around and I constantly need to pause to keep track… a very clear visual transition and pause. Narration of edits could come before the playback."</div>
+  <div class="grid2">
+    <div class="take">
+      <h3>What I think</h3>
+      <p>Agreed. Right now the explanation is spoken <i>while</i> the code types, and the caret teleports, so your eyes and ears compete. I'd turn every edit into a small four-beat ritual:</p>
+      <ul>
+        <li><b>Card:</b> a chapter card slides in, e.g. "Edit 3 of 7 · fizzbuzz.js · lines 4–5 · <i>Handle multiples of 15 first</i>".</li>
+        <li><b>Camera:</b> the editor scrolls smoothly to the target and outlines the lines about to change.</li>
+        <li><b>Narrate:</b> the explanation is spoken in full <i>before</i> any typing, and a small countdown ring makes the pause explicit.</li>
+        <li><b>Type:</b> typing starts, and the outline fades into the change marks from item 2.</li>
+      </ul>
+      <p>When the next edit is in a different file, a short interstitial makes the switch obvious ("→ fizzbuzz.test.js · new file").</p>
+      <h3>Settings</h3>
+      <ul><li><b>Pause between edits:</b> 0–3 s, default 1.2 s.</li><li><b>Narrate before typing:</b> on by default.</li><li>At 2× and faster the beats shrink proportionally, and fast-forward skips them.</li></ul>
+      <div class="feas">
+        <div class="row"><span class="pill c-s">S · about 1 day</span><span class="pill">pacing + UI only</span></div>
+        <p>The engine already knows each edit's file and range before typing, so the card, camera and outline are UI. "Narrate first" only changes the order of two steps that already exist. The card and the pause become timeline beats, so rewind replays them correctly.</p>
+        <p><b>Risk:</b> a session gets a few seconds slower per edit. It's tunable, and fast-forward skips it.</p>
+      </div>
+    </div>
+    <div>
+      <div class="mock" id="m1">
+        <div class="mtoolbar"><button class="btn primary" id="m1-in" type="button">Play: next edit, same file</button><button class="btn" id="m1-x" type="button">Play: next edit, other file</button></div>
+        <div class="filehead"><span class="path" id="m1-path">src/fizzbuzz.js</span><span class="dim" id="m1-pos">· edit 2 of 7</span></div>
+        <div class="ed" id="m1-ed">
+          <div class="card-overlay" id="m1-card"><div class="k" id="m1-k">Edit 3 of 7 · fizzbuzz.js · lines 4–5</div><div class="t" id="m1-t">Handle multiples of 15 first</div><div class="m" id="m1-m">replace 2 lines</div>
+            <svg class="ring" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="12" stroke="#45475a"/><circle id="m1-ring" cx="15" cy="15" r="12" stroke="#cba6f7" stroke-dasharray="75.4" stroke-dashoffset="75.4" transform="rotate(-90 15 15)"/></svg></div>
+          <div id="m1-code"></div>
+          <div class="fileswap" id="m1-swap"><div class="from">src/fizzbuzz.js</div><div class="to">→ test/fizzbuzz.test.js · new file</div><div class="why">"Now a small test so we can prove it works."</div></div>
+          <div class="sub" id="m1-sub"></div>
+        </div>
+        <div class="cap">Order: card, camera move and outline, narration with a countdown, then typing. Every beat is recorded, so rewind replays it.</div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="s2"><div class="wrap">
+  <h2>2 · Always see what the agent changed</h2>
+  <div class="ask">"It should be always evident what are the agent changes in a file… marked separately so I can always find them… maybe showing the diff is also useful."</div>
+  <div class="grid2">
+    <div class="take">
+      <h3>What I think</h3>
+      <p>Yes. "Where did it touch?" should be answerable at a glance. I'd layer it, from quiet to explicit:</p>
+      <ul>
+        <li><b>Gutter bars</b> (always on): green for added lines, amber for modified ones, and a red marker where lines were removed. Hovering a marker shows the removed text.</li>
+        <li><b>Line tint:</b> a very faint background on changed lines.</li>
+        <li><b>Overview ruler:</b> tick marks on the scrollbar showing every change in a long file. <kbd>⌥</kbd><kbd>↓</kbd> / <kbd>⌥</kbd><kbd>↑</kbd> jump to the next or previous change.</li>
+        <li><b>Inline diff</b> (a toggle): removed lines shown struck through in red, between the current ones. It's the "what was here before" view, and I'd keep it a toggle so the normal reading view stays clean.</li>
+      </ul>
+      <p><b>Baseline:</b> the default is <i>since the session started</i>. A selector offers <i>since your last message</i> and <i>this edit only</i>. The navigator in item 3 uses the same data.</p>
+      <div class="feas">
+        <div class="row"><span class="pill c-m">M · 1–1.5 days</span><span class="pill">editor decorations + diff</span></div>
+        <p>Monaco supports gutter decorations, overview-ruler marks and line classes natively. The tile already records each file's content before its first edit, so the baseline exists. The work is a line diff between baseline and current content on every save, with markers mapped onto the live document as it types. The inline diff renders removed lines as Monaco view zones (read-only), so we don't need a separate diff editor.</p>
+        <p><b>Risk:</b> the markers must stay correct while text is being typed in the middle of a file; the fix is to recompute at each save and shift ranges in between.</p>
+      </div>
+    </div>
+    <div>
+      <div class="mock" id="m2">
+        <div class="mtoolbar">
+          <span class="seg" role="group" aria-label="Change view"><button class="btn on" data-v="marks" type="button">Marks</button><button class="btn" data-v="diff" type="button">Inline diff</button><button class="btn" data-v="off" type="button">Off</button></span>
+          <span class="seg" role="group" aria-label="Baseline"><button class="btn on" data-b="session" type="button">Since session start</button><button class="btn" data-b="edit" type="button">This edit</button></span>
+          <button class="btn" id="m2-next" type="button">Next change ↓</button>
+        </div>
+        <div class="filehead"><span class="path">src/fizzbuzz.js</span><span class="dim">· <span class="add">+3</span> <span class="rem">−3</span> ~1 since session start</span></div>
+        <div class="ed" id="m2-ed" style="padding-right:12px"><div id="m2-code"></div><div class="ruler" id="m2-ruler"></div><div class="tip" id="m2-tip"></div></div>
+        <div class="cap">Hover the red marker to see the removed lines. "Inline diff" shows them struck through. "Next change" jumps between changes.</div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="s3"><div class="wrap">
+  <h2>3 · Edits as chapters, plus a Changes navigator</h2>
+  <div class="ask">"Edits as chapters I can easily travel back to… like YouTube chapters with a small preview and summary… a collapsible section with all the edits grouped by file as the main navigation. I'm not using the tabs."</div>
+  <div class="grid2">
+    <div class="take">
+      <h3>What I think</h3>
+      <p>Agreed on both, and on dropping tabs. The model becomes: <b>one prominent current file</b>, a <b>Changes</b> pane as the main navigation, and <b>chapters</b> on the timeline.</p>
+      <ul>
+        <li><b>File header</b> instead of tabs: path, "edit 4 of 7", and a quick file switcher (<kbd>⌘</kbd><kbd>P</kbd>-style) for opening anything else.</li>
+        <li><b>Changes pane</b> (right rail, open by default): files with their +/− totals; inside each, its edits in order, with title, time and +/−. Clicking an edit seeks the player to the start of that chapter, and the current edit is highlighted with a small diff preview.</li>
+        <li><b>Chapter timeline:</b> the bar is split into segments, one per edit (YouTube-style). Hovering one shows a card with the file, title, +/− and a code preview; clicking jumps there.</li>
+        <li><b>Chapter titles:</b> the first sentence of the agent's explanation works today. Adding a short <code>title</code> field to the edit tools would give titles like "Handle 15 first", at negligible cost.</li>
+      </ul>
+      <div class="feas">
+        <div class="row"><span class="pill c-m">M · about 2 days</span><span class="pill">timeline + new pane</span></div>
+        <p>The timeline already records edit beats with file, range and content snapshots, so chapters are a grouping on top. The Changes pane reuses the item 2 diff data. Replacing tabs with the header and switcher simplifies the code; Follow agent stays as a pin on the header.</p>
+        <p><b>Risk:</b> long sessions with 50+ edits. The pane groups by file and collapses, and the timeline merges very short edits into one chapter segment.</p>
+      </div>
+    </div>
+    <div>
+      <div class="mock" id="m3">
+        <div class="nav3">
+          <div style="display:flex;flex-direction:column;min-width:0;position:relative">
+            <div class="filehead"><span class="path" id="m3-path">src/fizzbuzz.js</span><span class="dim" id="m3-pos">· edit 4 of 7</span><button class="btn" type="button" style="margin-left:auto">Open file… ⌘P</button></div>
+            <div class="ed" id="m3-ed" style="flex:1;min-height:230px"><div id="m3-code"></div></div>
+            <div class="player" style="position:relative">
+              <button class="ib pp" type="button" aria-label="Pause"><svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25v13.5m-7.5-13.5v13.5"/></svg></button>
+              <span class="status">1× · Typing</span>
+              <div class="tl" id="m3-tl"></div>
+              <span class="livebtn"><span class="dot"></span>live</span>
+              <div class="chap-tip" id="m3-tip"></div>
+            </div>
+          </div>
+          <aside class="changes" id="m3-changes" aria-label="Changes"></aside>
+        </div>
+        <div class="cap">Hover the timeline segments to see chapter cards. Click a segment or an edit in Changes to jump there. Files collapse.</div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="s4"><div class="wrap">
+  <h2>4 · Don't re-type lines that stay the same</h2>
+  <div class="ask">"The agent deletes a line that it will later re-add as is… code that after the edit is kept as is should be kept as is always."</div>
+  <div class="grid2">
+    <div class="take">
+      <h3>What I think</h3>
+      <p>This one is easy to fix. When the agent replaces a block, today's playback <b>erases the whole old block and types the whole new one</b>, even when most lines are identical. Instead:</p>
+      <ul>
+        <li>Diff the old block against the new one line by line, then character by character inside changed lines.</li>
+        <li>Animate <b>only the differences</b>: unchanged lines never move, and the caret goes straight to the first real change.</li>
+        <li>Apply the changes from the bottom up, so earlier positions stay valid while typing.</li>
+      </ul>
+      <p>The saved file is byte-for-byte the same as today, so rewind, chapters and the item 2 marks keep working, and they get more accurate.</p>
+      <div class="feas">
+        <div class="row"><span class="pill c-s">S · about half a day</span><span class="pill">pacing only</span></div>
+        <p>It's a pure function (old text and new text in, the steps to animate out), easy to test exhaustively, plugged into the existing replace playback. It also makes sessions noticeably faster.</p>
+        <p><b>Edge case:</b> a whole-file overwrite (<code>type_code</code> on an existing file) gets the same treatment when the file exists, so rewriting a file to tweak 2 lines no longer re-types it all.</p>
+      </div>
+    </div>
+    <div>
+      <div class="mock">
+        <div class="mtoolbar"><button class="btn primary" id="m4-play" type="button">Play both</button><span class="note" style="margin:0">Agent call: <code>replace_code</code> on lines 3–8; only one line is really new</span></div>
+        <div class="cmp" style="padding:10px">
+          <div class="mock"><div class="filehead"><b>Today</b><span class="dim">· erase all, retype all</span></div><div class="ed" id="m4-a"></div><div class="counter" id="m4-ca">Characters erased + typed: <b>0</b></div></div>
+          <div class="mock"><div class="filehead"><b>Proposed</b><span class="dim">· only the difference</span></div><div class="ed" id="m4-b"></div><div class="counter" id="m4-cb">Characters erased + typed: <b>0</b></div></div>
+        </div>
+        <div class="cap">Same final file. On the right, nothing you've already read moves.</div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="s5"><div class="wrap">
+  <h2>5 · Simpler player controls</h2>
+  <div class="ask">"Play/Pause + a direct speed control (−/+) + a 'go back to start of current edit' button, keep 'back to live' and clicking the timeline… the backward/forward analogy doesn't fit."</div>
+  <div class="grid2">
+    <div class="take">
+      <h3>What I think</h3>
+      <p>Agreed. Reverse playback was the video metaphor taken too literally; what you actually do is <b>re-watch an edit</b> or <b>jump to a moment</b>. The proposed bar:</p>
+      <ul>
+        <li><b>Play/Pause.</b> Typing in the ask box still pauses.</li>
+        <li><b>− 1× +</b>: speed steps 0.5 · 0.75 · 1 · 1.25 · 1.5 · 2 · 3 · 4. Voice plays up to 1.5× (its rate follows, capped), and only subtitles show above that.</li>
+        <li><b>↺ Start of this edit</b>: replays the current chapter from its card. Pressed twice quickly, it goes to the previous edit.</li>
+        <li><b>Chapter timeline</b> (item 3): click anywhere or on a chapter to jump.</li>
+        <li><b>Live:</b> shows "● live" at the live edge, or "0:12 behind · Back to live" when you're behind.</li>
+      </ul>
+      <h3>Keys</h3>
+      <div class="tablewrap"><table>
+        <tr><th>Keys</th><th>Action</th></tr>
+        <tr><td><kbd>⌥</kbd> <kbd>Space</kbd></td><td>Play / pause</td></tr>
+        <tr><td><kbd>⌥</kbd> <kbd>−</kbd> / <kbd>⌥</kbd> <kbd>=</kbd></td><td>Slower / faster</td></tr>
+        <tr><td><kbd>⌥</kbd> <kbd>←</kbd></td><td>Start of this edit (twice: previous edit)</td></tr>
+        <tr><td><kbd>⌥</kbd> <kbd>→</kbd></td><td>Next edit</td></tr>
+        <tr><td><kbd>⌥</kbd> <kbd>L</kbd></td><td>Back to live</td></tr>
+      </table></div>
+      <div class="feas">
+        <div class="row"><span class="pill c-s">S · half a day to a day</span><span class="pill">UI + small playback change</span></div>
+        <p>This removes reverse playback and the fast-rewind/forward buttons, and adds a speed stepper and "restart edit", which is a seek to the chapter start. The rewind hold (the agent waits while you're behind) is unchanged.</p>
+        <p><b>Note:</b> this replaces two decisions from the v2 player design, so a few of its acceptance tests get rewritten.</p>
+      </div>
+    </div>
+    <div>
+      <div class="mock" id="m5">
+        <div class="filehead"><span class="path">src/fizzbuzz.js</span><span class="dim">· edit 4 of 7</span></div>
+        <div class="ed" style="min-height:150px" id="m5-ed"><div id="m5-code"></div><div class="sub"><span>I'm checking fifteen first so FizzBuzz wins over Fizz and Buzz.</span></div></div>
+        <div class="player">
+          <button class="ib pp" id="m5-pp" type="button" aria-label="Pause"></button>
+          <span class="speed" role="group" aria-label="Speed"><button id="m5-minus" type="button" aria-label="Slower"><svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor"><path stroke-linecap="round" d="M5 12h14"/></svg></button><span id="m5-speed">1×</span><button id="m5-plus" type="button" aria-label="Faster"><svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor"><path stroke-linecap="round" d="M12 4.5v15m7.5-7.5h-15"/></svg></button></span>
+          <button class="ib" id="m5-restart" type="button" aria-label="Start of this edit" title="Start of this edit (⌥←)"><svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15 3 9m0 0 6-6M3 9h12a6 6 0 0 1 0 12h-3"/></svg></button>
+          <span class="status" id="m5-status">1× · Typing</span>
+          <div class="tl" id="m5-tl"></div>
+          <span id="m5-live" class="livebtn"><span class="dot"></span>live</span>
+        </div>
+        <div class="cap">Try −/+, ↺ (jumps to the chapter start, so you're "behind live"), then "Back to live".</div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="s6"><div class="wrap">
+  <h2>6 · Make "Thinking" obvious</h2>
+  <div class="ask">"When the agent is Thinking and we're waiting, this should be more salient… a subtitle-like message or other in the code view."</div>
+  <div class="grid2">
+    <div class="take">
+      <h3>What I think</h3>
+      <p>Yes. Today it's a tiny status label. While the model is generating, the editor should say so where your eyes are. Two variants:</p>
+      <ul>
+        <li><b>A · Centre card</b> (recommended): the code dims slightly, and a card shows "Thinking…" with an elapsed timer and what just happened ("after: node --test → exit 0"). A thin progress shimmer runs along the top edge.</li>
+        <li><b>B · Subtitle line:</b> a shimmering "Thinking… 0:07" in the subtitle position, with no dimming. It's quieter, but easy to miss on long waits.</li>
+      </ul>
+      <p>After about 20 s the card adds "still working, you can type to steer". If the backend streams a reasoning summary (some models do), its latest line can appear under the timer.</p>
+      <div class="feas">
+        <div class="row"><span class="pill c-xs">XS · a few hours</span><span class="pill">UI only</span></div>
+        <p>The "thinking" status already exists, so this is presentation only. The reasoning-summary line is optional, depends on the backend, and is hidden when absent.</p>
+      </div>
+    </div>
+    <div>
+      <div class="mock" id="m6">
+        <div class="mtoolbar"><span class="seg" role="group" aria-label="Variant"><button class="btn on" data-t="a" type="button">A · Centre card</button><button class="btn" data-t="b" type="button">B · Subtitle line</button></span></div>
+        <div class="filehead"><span class="path">test/fizzbuzz.test.js</span><span class="dim">· edit 6 of 7</span></div>
+        <div class="ed dim-code" id="m6-ed" style="min-height:230px"><div class="topbarline" id="m6-bar"></div><div id="m6-code"></div>
+          <div class="think-center" id="m6-a"><div class="big">Thinking<span class="dots"><span>.</span><span>.</span><span>.</span></span> <span class="mono" id="m6-t1" style="font-weight:400;color:var(--dim)">0:00</span></div><div class="sm">after: <span class="mono">node --test</span> → exit 0</div><div class="sm" style="font-style:italic">"Deciding how to cover the edge cases…"</div></div>
+          <div class="sub" id="m6-b" style="display:none"><span><span class="shimmer">Thinking… <span id="m6-t2">0:00</span></span></span></div>
+        </div>
+        <div class="player"><button class="ib pp" type="button" aria-label="Pause"><svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25v13.5m-7.5-13.5v13.5"/></svg></button><span class="status" style="color:var(--mauve)">Thinking</span><div class="tl" id="m6-tl"></div><span class="livebtn"><span class="dot"></span>live</span></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="s7"><div class="wrap">
+  <h2>7 · A taller input box, with chips on their own row</h2>
+  <div class="ask">"More vertical space for the input… selection chips should always be added on rows above the text section so they don't remove horizontal space."</div>
+  <div class="grid2">
+    <div class="take">
+      <h3>What I think</h3>
+      <p>Agreed. The ask box becomes a multi-line text box that grows with what you type (3 to 8 lines). Chips get their own row above it that wraps as needed, and the mic and Send buttons stack on the right.</p>
+      <ul>
+        <li><kbd>Enter</kbd> sends; <kbd>Shift</kbd>+<kbd>Enter</kbd> inserts a new line. Dictation keeps working, because it types into the box.</li>
+        <li>Typing still pauses, and clearing still resumes; nothing about that changes.</li>
+        <li>The extra height comes from the space the old terminal and tabs used, so the code area doesn't shrink overall once items 3 and 5 land.</li>
+      </ul>
+      <div class="feas">
+        <div class="row"><span class="pill c-xs">XS · a few hours</span><span class="pill">UI only</span></div>
+        <p>The main detail is keeping the keyboard rules intact: the first keystroke pauses, and the player's Option-key shortcuts still win over the text box.</p>
+      </div>
+    </div>
+    <div>
+      <div class="mock">
+        <div class="filehead"><b>Today</b></div>
+        <div class="ask-box"><div class="old-ask"><span class="chip">fizzbuzz.js:4–5 ✕</span><span class="chip">fizzbuzz.test.js:6 ✕</span><div class="ask-in">why are these two…</div><span class="btn">Send</span></div></div>
+        <div class="filehead" style="border-top:1px solid #313244"><b>Proposed</b><span class="dim">· type to see it grow</span><button class="btn" id="m7-add" type="button" style="margin-left:auto">+ add a selection chip</button></div>
+        <div class="ask-box">
+          <div class="chips-row" id="m7-chips"><span class="chip">fizzbuzz.js:4–5 <button type="button" aria-label="Remove">✕</button></span><span class="chip">fizzbuzz.test.js:6 <button type="button" aria-label="Remove">✕</button></span></div>
+          <div class="ask7">
+            <textarea class="ta" id="m7-ta" rows="3" aria-label="Ask box" placeholder="Type or dictate to pause · Enter sends · Shift+Enter new line">Why are these two different? I thought the test was checking the same case as line 4.</textarea>
+            <div class="side"><button class="btn" type="button" aria-label="Dictate"><svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 0 0 6-6v-1.5m-6 7.5a6 6 0 0 1-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 0 1-3-3V4.5a3 3 0 1 1 6 0v8.25a3 3 0 0 1-3 3Z"/></svg></button><button class="btn primary" type="button">Send</button></div>
+          </div>
+          <div class="note">Enter sends · Shift+Enter new line · the first keystroke pauses the agent</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<section id="s8"><div class="wrap">
+  <h2>8 · Better voices</h2>
+  <div class="ask">"If possible, I'd like to test better voices for the agents."</div>
+  <div class="grid2">
+    <div class="take">
+      <h3>What I think</h3>
+      <p>Very doable, in three tiers. I'd add a <b>Voice engine</b> setting and a small <b>voice lab</b> in Settings that plays the same sentence in each available voice so you can compare.</p>
+      <ul>
+        <li><b>Tier 1 · macOS Premium/Enhanced voices</b> (free, offline, try now). These are much more natural than the defaults. Download them in <i>System Settings → Accessibility → Spoken Content → System voice → Manage Voices…</i> (e.g. Zoe, Ava, Evan, Nathan, Jamie <i>(Premium)</i>). Once downloaded, the WebKit speech API offers them, so the current engine can use them as-is; we'd just sort them first and label them. The lab on the right lists the voices this browser sees and plays them.</li>
+        <li><b>Tier 2 · Local neural voice</b>: e.g. <i>Kokoro-82M</i> (Apache-2.0) or <i>Piper</i>. It's near-human, offline and free, and runs faster than real time on Apple Silicon. It's an 80–300 MB one-time download, run either in the web view (ONNX/WASM) or as a small native helper.</li>
+        <li><b>Tier 3 · Cloud voices</b>: OpenAI TTS, ElevenLabs or Azure Neural HD. These are the best quality and very expressive, but need an API key, cost a little per session, and add about 0.3–0.8 s before each sentence. We'd hide that by preparing the next sentence while the current one plays.</li>
+      </ul>
+      <div class="feas">
+        <div class="row"><span class="pill c-xs">Tier 1 · XS</span><span class="pill c-m">Tier 2 · M</span><span class="pill c-m">Tier 3 · M</span></div>
+        <p>Tiers 2 and 3 replace the browser's speech output with audio we play ourselves. Sentence timing (subtitles, pause, rewind) then comes from our player instead of the browser's events. That is more reliable, but it's real work: a few days for one engine, and the second is cheap after that.</p>
+        <p><b>Try first:</b> download two or three Premium voices and compare them in the lab. That decides whether tiers 2 and 3 are worth it.</p>
+      </div>
+    </div>
+    <div>
+      <div class="mock" style="padding:12px">
+        <div style="font-weight:600;margin-bottom:6px">Voice lab: voices your browser can use</div>
+        <textarea class="sample" id="m8-text" aria-label="Sample sentence">I'm adding a check for multiples of fifteen first, so FizzBuzz wins over Fizz and Buzz. Then we'll run the tests.</textarea>
+        <div style="display:flex;gap:10px;align-items:center;margin:8px 0;flex-wrap:wrap">
+          <label class="note" style="margin:0">Rate <input type="range" id="m8-rate" min="0.7" max="1.6" step="0.05" value="1.0"> <span id="m8-rv" class="mono">1.00</span></label>
+          <label class="note" style="margin:0"><input type="checkbox" id="m8-en" checked> English only</label>
+          <button class="btn" id="m8-stop" type="button">Stop</button>
+        </div>
+        <div class="voices" id="m8-list"><div class="v"><span class="nm" style="color:var(--mute)">Loading voices…</span></div></div>
+        <p class="note">Voices marked <span class="badge-q">Premium</span> / <span class="badge-q">Enhanced</span> are the high-quality macOS ones. If none appear, download some as described on the left and reload this page in Safari, which uses the same engine as the app. Chrome also offers its own online "Google" voices.</p>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">Pair Pilot is a voice pair-programming tile in Workstreams (also standalone: <a href="https://alejandroechev.github.io/pairpilot/">PairPilot</a>). These mocks are design sketches, not the real UI. Next step: pick the items and order, then the usual grill → plan → build → review cycle.</div></footer>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const hl = (s) => esc(s)
+    .replace(/"([^"]*)"/g, '<span class="st">"$1"</span>')
+    .replace(/\b(function|const|let|for|if|else|return|require|module|test)\b/g, '<span class="kw">$1</span>')
+    .replace(/\b(\d+)\b(?![^<]*>)/g, '<span class="nu">$1</span>');
+  const line = (n, text, cls = "", gut = "") => `<div class="ln ${cls}"><span class="no">${n}</span><span class="gut ${gut}"></span><span class="tx">${text}</span></div>`;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const BASE = [
+    "function fizzbuzz(n) {",
+    "  const out = [];",
+    "  for (let i = 1; i <= n; i++) {",
+    "    if (i % 3 === 0) out.push(\"Fizz\");",
+    "    else out.push(String(i));",
+    "  }",
+    "  return out;",
+    "}",
+  ];
+
+  /* 1 transitions */
+  let busy1 = false;
+  const render1 = (lines, target = [], caretAt = null) => {
+    $("m1-code").innerHTML = lines.map((t, i) => {
+      const n = i + 1;
+      let tx = hl(t);
+      if (caretAt === n) tx += '<span class="caret"></span>';
+      return line(n, tx, target.includes(n) ? "target pulse" : "");
+    }).join("");
+  };
+  render1(BASE);
+  const say1 = (t) => { $("m1-sub").innerHTML = t ? `<span>${esc(t)}</span>` : ""; };
+  async function ring(ms) {
+    const r = $("m1-ring"); const steps = 20;
+    for (let i = 0; i <= steps; i++) { r.setAttribute("stroke-dashoffset", String(75.4 * (1 - i / steps))); await sleep(ms / steps); }
+  }
+  async function typeInto(lines, idx, text) {
+    for (let k = 1; k <= text.length; k += 2) { lines[idx] = text.slice(0, k); render1(lines, [], idx + 1); await sleep(reduce ? 0 : 28); }
+    lines[idx] = text; render1(lines, [], idx + 1);
+  }
+  $("m1-in").addEventListener("click", async () => {
+    if (busy1) return; busy1 = true;
+    const lines = [...BASE];
+    $("m1-path").textContent = "src/fizzbuzz.js"; $("m1-pos").textContent = "· edit 2 of 7";
+    render1(lines); say1("");
+    $("m1-k").textContent = "Edit 3 of 7 · fizzbuzz.js · lines 4–5"; $("m1-t").textContent = "Handle multiples of 15 first"; $("m1-m").textContent = "replace 2 lines · +2 ~1";
+    $("m1-card").classList.add("show"); await sleep(600);
+    render1(lines, [4, 5]); await sleep(500);
+    say1("I'm checking fifteen first, so FizzBuzz wins over Fizz and Buzz.");
+    await ring(reduce ? 200 : 2200);
+    $("m1-card").classList.remove("show");
+    $("m1-pos").textContent = "· edit 3 of 7";
+    lines.splice(3, 0, "");
+    await typeInto(lines, 3, "    if (i % 15 === 0) out.push(\"FizzBuzz\");");
+    lines[4] = "    else if (i % 3 === 0) out.push(\"Fizz\");"; render1(lines, [], 5); await sleep(300);
+    lines.splice(5, 0, "");
+    await typeInto(lines, 5, "    else if (i % 5 === 0) out.push(\"Buzz\");");
+    render1(lines);
+    say1(""); busy1 = false;
+  });
+  $("m1-x").addEventListener("click", async () => {
+    if (busy1) return; busy1 = true;
+    $("m1-swap").classList.add("show"); say1("");
+    await sleep(reduce ? 300 : 1800);
+    $("m1-path").textContent = "test/fizzbuzz.test.js"; $("m1-pos").textContent = "· edit 4 of 7 · new file";
+    const lines = [""]; render1(lines);
+    $("m1-swap").classList.remove("show");
+    $("m1-k").textContent = "Edit 4 of 7 · fizzbuzz.test.js · new file"; $("m1-t").textContent = "A first test for 15"; $("m1-m").textContent = "create file · +5";
+    $("m1-card").classList.add("show"); await sleep(500);
+    say1("Now a small test so we can prove it works.");
+    await ring(reduce ? 200 : 1800);
+    $("m1-card").classList.remove("show");
+    const test = ["const test = require(\"node:test\");", "const assert = require(\"node:assert\");", "test(\"15 is FizzBuzz\", () => {", "  assert.equal(fizzbuzz(15)[14], \"FizzBuzz\");", "});"];
+    for (let i = 0; i < test.length; i++) { if (i > 0) lines.push(""); await typeInto(lines, i, test[i]); }
+    render1(lines);
+    say1(""); busy1 = false;
+  });
+
+  /* 2 change marks */
+  const M2 = [
+    { t: "function fizzbuzz(n) {" },
+    { t: "  const out = [];" },
+    { t: "  for (let i = 1; i <= n; i++) {" },
+    { t: "    if (i % 15 === 0) out.push(\"FizzBuzz\");", k: "add", e: 1 },
+    { t: "    else if (i % 3 === 0) out.push(\"Fizz\");", k: "mod", e: 1, was: "    if (i % 3 === 0) out.push(\"Fizz\");" },
+    { t: "    else if (i % 5 === 0) out.push(\"Buzz\");", k: "add", e: 1 },
+    { t: "    else out.push(String(i));" },
+    { t: "  }" },
+    { t: "  return out;" },
+    { t: "}", delAfter: ["", "// TODO: remove debug", "console.log(fizzbuzz(15));"] },
+    { t: "" },
+    { t: "module.exports = { fizzbuzz };", k: "add", e: 2 },
+  ];
+  let v2 = "marks", b2 = "session", next2 = 0;
+  function render2() {
+    let html = ""; const ticks = [];
+    const total = M2.length + 3;
+    M2.forEach((r, i) => {
+      const show = v2 !== "off" && r.k && (b2 === "session" || r.e === 2);
+      if (v2 === "diff" && show && r.k === "mod") html += line("", hl(r.was), "diff-del");
+      html += line(i + 1, hl(r.t), show ? `t-${r.k}` : "", show ? `g-${r.k}` : "");
+      if (show) ticks.push({ i, k: r.k });
+      if (r.delAfter && v2 !== "off" && b2 === "session") {
+        if (v2 === "diff") r.delAfter.forEach((d) => { html += line("", hl(d), "diff-del"); });
+        else html += `<div style="position:relative;height:0"><span class="del-mark" data-del="${i}" tabindex="0" role="button" aria-label="Show removed lines"></span></div>`;
+        ticks.push({ i: i + .5, k: "del" });
+      }
+    });
+    $("m2-code").innerHTML = html;
+    $("m2-ruler").innerHTML = ticks.map((t) => `<i style="top:${(t.i / total) * 100}%;background:${t.k === "add" ? "var(--green)" : t.k === "mod" ? "var(--yellow)" : "var(--red)"}"></i>`).join("");
+    document.querySelectorAll("#m2 .del-mark").forEach((el) => {
+      const tip = $("m2-tip");
+      const show = () => { tip.textContent = "Removed by the agent:\n" + M2[+el.dataset.del].delAfter.filter(Boolean).join("\n"); tip.style.display = "block"; tip.style.left = "56px"; tip.style.top = (el.parentElement.offsetTop + 8) + "px"; };
+      const hide = () => { tip.style.display = "none"; };
+      el.addEventListener("mouseenter", show); el.addEventListener("focus", show); el.addEventListener("click", show);
+      el.addEventListener("mouseleave", hide); el.addEventListener("blur", hide);
+    });
+  }
+  document.querySelectorAll("#m2 [data-v]").forEach((b) => b.addEventListener("click", () => { v2 = b.dataset.v; document.querySelectorAll("#m2 [data-v]").forEach((x) => x.classList.toggle("on", x === b)); render2(); }));
+  document.querySelectorAll("#m2 [data-b]").forEach((b) => b.addEventListener("click", () => { b2 = b.dataset.b; document.querySelectorAll("#m2 [data-b]").forEach((x) => x.classList.toggle("on", x === b)); render2(); }));
+  $("m2-next").addEventListener("click", () => {
+    const rows = [...document.querySelectorAll("#m2-code .t-add, #m2-code .t-mod, #m2-code .diff-del, #m2-code .del-mark")];
+    if (!rows.length) return;
+    const r = rows[next2 % rows.length]; next2++;
+    const el = r.classList.contains("del-mark") ? r.parentElement.nextElementSibling || r.parentElement : r;
+    el.style.outline = "1px solid var(--mauve)"; setTimeout(() => { el.style.outline = ""; }, 900);
+  });
+  render2();
+
+  /* 3 chapters */
+  const CH = [
+    { f: "src/fizzbuzz.js", t: "Create the fizzbuzz function", a: 8, r: 0, time: "0:12", pv: "function fizzbuzz(n) {\n  const out = [];\n  for (let i = 1; …" },
+    { f: "src/fizzbuzz.js", t: "Push numbers and Fizz", a: 2, r: 0, time: "0:41", pv: "if (i % 3 === 0) out.push(\"Fizz\");\nelse out.push(String(i));" },
+    { f: "test/fizzbuzz.test.js", t: "A first test for 3", a: 5, r: 0, time: "1:05", pv: "test(\"3 is Fizz\", () => {\n  assert.equal(…)" },
+    { f: "src/fizzbuzz.js", t: "Handle 15 first", a: 3, r: 1, time: "1:38", pv: "+ if (i % 15 === 0) out.push(\"FizzBuzz\");\n~ else if (i % 3 === 0) …\n+ else if (i % 5 === 0) …" },
+    { f: "test/fizzbuzz.test.js", t: "Test 5 and 15", a: 6, r: 0, time: "2:10", pv: "test(\"15 is FizzBuzz\", () => {…" },
+    { f: "src/fizzbuzz.js", t: "Export the function", a: 1, r: 2, time: "2:44", pv: "- console.log(fizzbuzz(15));\n+ module.exports = { fizzbuzz };" },
+    { f: "package.json", t: "Add the test script", a: 1, r: 1, time: "3:02", pv: "- \"test\": \"echo\"\n+ \"test\": \"node --test\"" },
+  ];
+  let cur3 = 3;
+  function render3() {
+    const c = CH[cur3];
+    $("m3-path").textContent = c.f; $("m3-pos").textContent = `· edit ${cur3 + 1} of ${CH.length} · ${c.t}`;
+    const isSrc = c.f === "src/fizzbuzz.js";
+    const code = c.f.endsWith(".json") ? ["{", "  \"name\": \"fizzbuzz\",", "  \"scripts\": {", "    \"test\": \"node --test\"", "  }", "}"]
+      : c.f.startsWith("test") ? ["const test = require(\"node:test\");", "const assert = require(\"node:assert\");", "", "test(\"15 is FizzBuzz\", () => {", "  assert.equal(fizzbuzz(15)[14], \"FizzBuzz\");", "});"]
+      : M2.map((r) => r.t);
+    const marked = isSrc ? [4, 5, 6, 12] : c.f.startsWith("test") ? [4, 5, 6] : [4];
+    $("m3-code").innerHTML = code.map((t, i) => { const m = marked.includes(i + 1); const mod = m && isSrc && i === 4; return line(i + 1, hl(t), m ? (mod ? "t-mod" : "t-add") : "", m ? (mod ? "g-mod" : "g-add") : ""); }).join("");
+    $("m3-tl").innerHTML = CH.map((ch, i) => `<div class="segm" data-i="${i}" style="flex:${ch.a + ch.r + 2}" tabindex="0" role="button" aria-label="Edit ${i + 1}: ${esc(ch.t)}"><div class="fill" style="transform:scaleX(${i < cur3 ? 1 : i === cur3 ? .45 : 0})"></div></div>`).join("");
+    const tip = $("m3-tip");
+    document.querySelectorAll("#m3-tl .segm").forEach((s) => {
+      const i = +s.dataset.i;
+      const show = () => { const ch = CH[i]; tip.innerHTML = `<span class="mono" style="color:var(--mute)">${ch.time} · edit ${i + 1}</span><b>${esc(ch.t)}</b><span class="mono" style="color:var(--dim)">${esc(ch.f)}</span> <span class="add">+${ch.a}</span> <span class="rem">−${ch.r}</span><div class="pv">${esc(ch.pv)}</div>`; tip.style.display = "block"; const pr = s.closest(".player").getBoundingClientRect(); const sr = s.getBoundingClientRect(); tip.style.left = Math.max(4, Math.min(sr.left - pr.left + sr.width / 2 - 115, pr.width - 234)) + "px"; };
+      const hide = () => { tip.style.display = "none"; };
+      s.addEventListener("mouseenter", show); s.addEventListener("focus", show);
+      s.addEventListener("mouseleave", hide); s.addEventListener("blur", hide);
+      s.addEventListener("click", () => { cur3 = i; hide(); render3(); });
+      s.addEventListener("keydown", (e) => { if (e.key === "Enter") { cur3 = i; render3(); } });
+    });
+    const files = [...new Set(CH.map((x) => x.f))];
+    $("m3-changes").innerHTML = `<h4><span>CHANGES</span><span>${CH.length} edits · ${files.length} files</span></h4>` + files.map((f) => {
+      const eds = CH.map((x, i) => ({ ...x, i })).filter((x) => x.f === f);
+      const a = eds.reduce((s, e) => s + e.a, 0), r = eds.reduce((s, e) => s + e.r, 0);
+      return `<details class="fgroup" open><summary><span aria-hidden="true">▾</span><span>${esc(f)}</span><span class="cnt"><span class="add">+${a}</span> <span class="rem">−${r}</span></span></summary>` +
+        eds.map((e) => `<div class="edit-row${e.i === cur3 ? " cur" : ""}" data-i="${e.i}" tabindex="0" role="button"><div class="ttl">${e.i + 1}. ${esc(e.t)}</div><div class="meta">${e.time} · <span class="add">+${e.a}</span> <span class="rem">−${e.r}</span></div><div class="peek">${esc(e.pv)}</div></div>`).join("") + `</details>`;
+    }).join("");
+    document.querySelectorAll("#m3-changes .edit-row").forEach((r) => {
+      const go = () => { cur3 = +r.dataset.i; render3(); };
+      r.addEventListener("click", go); r.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+    });
+  }
+  render3();
+
+  /* 4 re-adds */
+  const OLD4 = ["  for (let i = 1; i <= n; i++) {", "    if (i % 15 === 0) out.push(\"FizzBuzz\");", "    else if (i % 3 === 0) out.push(\"Fizz\");", "    else out.push(String(i));", "  }", "  return out;"];
+  const NEW4 = ["  for (let i = 1; i <= n; i++) {", "    if (i % 15 === 0) out.push(\"FizzBuzz\");", "    else if (i % 3 === 0) out.push(\"Fizz\");", "    else if (i % 5 === 0) out.push(\"Buzz\");", "    else out.push(String(i));", "  }", "  return out;"];
+  const r4 = (el, lines, cls = {}) => { el.innerHTML = lines.map((t, i) => line(i + 3, (cls[i] === "typed" ? `<span class="typed">${hl(t)}</span>` : cls[i] === "erased" ? `<span class="erased">${hl(t)}</span>` : hl(t)) + (cls.caret === i ? '<span class="caret"></span>' : ""))).join(""); };
+  r4($("m4-a"), OLD4); r4($("m4-b"), OLD4);
+  const TOTAL_A = OLD4.join("\n").length + NEW4.join("\n").length;
+  const TOTAL_B = NEW4[3].length + 1;
+  let busy4 = false;
+  $("m4-play").addEventListener("click", async () => {
+    if (busy4) return; busy4 = true;
+    const tick = reduce ? 0 : 10;
+    r4($("m4-a"), OLD4); r4($("m4-b"), OLD4);
+    const today = async () => {
+      let lines = [...OLD4], done = 0;
+      for (let i = lines.length - 1; i >= 0; i--) { const cls = {}; for (let j = i; j < lines.length; j++) cls[j] = "erased"; r4($("m4-a"), lines, cls); done += OLD4[i].length + 1; $("m4-ca").innerHTML = `Characters erased + typed: <b>${Math.min(done, TOTAL_A)}</b>`; await sleep(tick * 8); }
+      lines = [];
+      for (let i = 0; i < NEW4.length; i++) { lines.push(""); for (let k = 2; k <= NEW4[i].length + 1; k += 2) { lines[i] = NEW4[i].slice(0, k); const cls = { caret: i }; for (let j = 0; j <= i; j++) cls[j] = "typed"; r4($("m4-a"), lines, cls); done += 2; $("m4-ca").innerHTML = `Characters erased + typed: <b>${Math.min(done, TOTAL_A)}</b>`; await sleep(tick); } }
+      r4($("m4-a"), NEW4, Object.fromEntries(NEW4.map((_, i) => [i, "typed"])));
+      $("m4-ca").innerHTML = `Characters erased + typed: <b>${TOTAL_A}</b>`;
+    };
+    const proposed = async () => {
+      const lines = [...OLD4]; lines.splice(3, 0, ""); const target = NEW4[3]; let done = 0;
+      for (let k = 2; k <= target.length + 1; k += 2) { lines[3] = target.slice(0, k); r4($("m4-b"), lines, { 3: "typed", caret: 3 }); done += 2; $("m4-cb").innerHTML = `Characters erased + typed: <b>${Math.min(done, TOTAL_B)}</b>`; await sleep(tick * 3); }
+      r4($("m4-b"), NEW4, { 3: "typed" });
+      $("m4-cb").innerHTML = `Characters erased + typed: <b>${TOTAL_B}</b>`;
+    };
+    await Promise.all([today(), proposed()]);
+    busy4 = false;
+  });
+
+  /* 5 controls */
+  const PLAY = '<svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.347a1.125 1.125 0 0 1 0 1.972l-11.54 6.347a1.125 1.125 0 0 1-1.667-.986V5.653Z"/></svg>';
+  const PAUSE = '<svg fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25v13.5m-7.5-13.5v13.5"/></svg>';
+  const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
+  let s5 = 2, playing5 = true, behind5 = false;
+  $("m5-code").innerHTML = M2.slice(0, 6).map((r, i) => line(i + 1, hl(r.t))).join("");
+  function seg5(fillCur) { $("m5-tl").innerHTML = CH.map((ch, i) => `<div class="segm" style="flex:${ch.a + ch.r + 2}"><div class="fill" style="transform:scaleX(${i < 3 ? 1 : i === 3 ? fillCur : 0})"></div></div>`).join(""); }
+  function render5() {
+    $("m5-pp").innerHTML = playing5 ? PAUSE : PLAY;
+    $("m5-pp").setAttribute("aria-label", playing5 ? "Pause" : "Play");
+    const sp = SPEEDS[s5];
+    $("m5-speed").textContent = sp + "×";
+    $("m5-status").textContent = playing5 ? `${sp}× · ${sp > 1.5 ? "subtitles only" : behind5 ? "Replaying" : "Typing"}` : "Paused";
+    $("m5-live").innerHTML = behind5 ? '<button class="behind" id="m5-back" type="button">0:12 behind · Back to live</button>' : '<span class="dot"></span>live';
+    if (behind5) $("m5-back").addEventListener("click", () => { behind5 = false; seg5(.45); render5(); });
+  }
+  seg5(.45); render5();
+  $("m5-pp").addEventListener("click", () => { playing5 = !playing5; render5(); });
+  $("m5-minus").addEventListener("click", () => { s5 = Math.max(0, s5 - 1); render5(); });
+  $("m5-plus").addEventListener("click", () => { s5 = Math.min(SPEEDS.length - 1, s5 + 1); render5(); });
+  $("m5-restart").addEventListener("click", () => { behind5 = true; seg5(0); const ed = $("m5-ed"); ed.classList.remove("flash"); void ed.offsetWidth; ed.classList.add("flash"); render5(); });
+
+  /* 6 thinking */
+  $("m6-code").innerHTML = ["const test = require(\"node:test\");", "const assert = require(\"node:assert\");", "const { fizzbuzz } = require(\"../src/fizzbuzz\");", "", "test(\"15 is FizzBuzz\", () => {", "  assert.equal(fizzbuzz(15)[14], \"FizzBuzz\");", "});"].map((t, i) => line(i + 1, hl(t))).join("");
+  $("m6-tl").innerHTML = CH.map((ch, i) => `<div class="segm" style="flex:${ch.a + ch.r + 2}"><div class="fill" style="transform:scaleX(${i < 6 ? 1 : 0})"></div></div>`).join("");
+  let t6 = 0;
+  setInterval(() => { t6 = (t6 + 1) % 60; const s = `0:${String(t6).padStart(2, "0")}`; $("m6-t1").textContent = s; $("m6-t2").textContent = s; }, 1000);
+  document.querySelectorAll("#m6 [data-t]").forEach((b) => b.addEventListener("click", () => {
+    const a = b.dataset.t === "a";
+    document.querySelectorAll("#m6 [data-t]").forEach((x) => x.classList.toggle("on", x === b));
+    $("m6-a").style.display = a ? "" : "none"; $("m6-b").style.display = a ? "none" : "";
+    $("m6-ed").classList.toggle("dim-code", a); $("m6-bar").style.display = a ? "" : "none";
+  }));
+
+  /* 7 input */
+  const ta = $("m7-ta");
+  const grow = () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 3, 150) + "px"; };
+  ta.addEventListener("input", grow); grow();
+  ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); ta.value = ""; $("m7-chips").innerHTML = ""; grow(); } });
+  let nchip = 0;
+  const wire7 = () => document.querySelectorAll("#m7-chips .chip button").forEach((b) => { b.onclick = () => b.parentElement.remove(); });
+  wire7();
+  $("m7-add").addEventListener("click", () => { const names = ["src/fizzbuzz.js:12–14", "package.json:6", "src/fizzbuzz.js:3 (0:40 ago)", "test/fizzbuzz.test.js:9–11"]; const s = document.createElement("span"); s.className = "chip"; s.innerHTML = `${esc(names[nchip++ % names.length])} <button type="button" aria-label="Remove">✕</button>`; $("m7-chips").appendChild(s); wire7(); });
+
+  /* 8 voices */
+  const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
+  $("m8-rate").addEventListener("input", () => { $("m8-rv").textContent = (+$("m8-rate").value).toFixed(2); });
+  $("m8-stop").addEventListener("click", () => { if (synth) synth.cancel(); });
+  $("m8-en").addEventListener("change", list8);
+  const NOVELTY = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Wobble|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Zarvox)$/i;
+  function rank(v) { return /premium/i.test(v.name) ? 0 : /enhanced/i.test(v.name) ? 1 : /google|natural|neural/i.test(v.name) ? 2 : 3; }
+  function list8() {
+    if (!synth) { $("m8-list").innerHTML = '<div class="v"><span class="nm">This browser has no speech synthesis.</span></div>'; return; }
+    let vs = synth.getVoices();
+    if ($("m8-en").checked) vs = vs.filter((v) => /^en/i.test(v.lang));
+    vs = vs.filter((v) => !NOVELTY.test(v.name));
+    vs.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+    if (!vs.length) { $("m8-list").innerHTML = '<div class="v"><span class="nm" style="color:var(--mute)">No voices reported yet. Try reloading.</span></div>'; return; }
+    $("m8-list").innerHTML = vs.map((v, i) => `<div class="v"><span class="nm">${esc(v.name)} ${rank(v) === 0 ? '<span class="badge-q">Premium</span>' : rank(v) === 1 ? '<span class="badge-q">Enhanced</span>' : ""}</span><span class="tag">${esc(v.lang)}${v.localService ? "" : " · online"}</span><button class="btn" type="button" data-i="${i}">Play</button></div>`).join("");
+    document.querySelectorAll("#m8-list button").forEach((b) => b.addEventListener("click", () => { synth.cancel(); const u = new SpeechSynthesisUtterance($("m8-text").value); u.voice = vs[+b.dataset.i]; u.rate = +$("m8-rate").value; synth.speak(u); }));
+  }
+  list8();
+  if (synth) synth.addEventListener("voiceschanged", list8);
+})();
+</script>
+</body>
+</html>
