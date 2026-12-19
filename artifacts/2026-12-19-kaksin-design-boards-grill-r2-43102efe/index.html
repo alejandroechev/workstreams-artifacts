@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grill-Me: Kaksin design boards — Round 2</title>
+<style>
+:root{--bg:#0f1117;--card:#181b24;--fg:#e6e8ef;--muted:#9aa3b5;--line:#2a2f3d;--acc:#7c9cff;--blk:#ff6b6b;--hi:#ffb84d;--med:#7c9cff;--low:#6bcf8f}
+@media (prefers-color-scheme: light){:root{--bg:#f6f7fb;--card:#fff;--fg:#1c2030;--muted:#5b6478;--line:#dde1ea;--acc:#3557d6}}
+*{box-sizing:border-box} body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--fg)}
+main{max-width:860px;margin:0 auto;padding:16px 14px 140px}
+h1{font-size:1.5rem;margin:.4em 0} h2{font-size:1.1rem;margin:1.6em 0 .6em;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.intro,.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.q header{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap} .q h3{font-size:1.05rem;margin:0;flex:1 1 260px}
+.qid{font-weight:700;color:var(--acc)} .imp{font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid currentColor}
+.imp-blocking{color:var(--blk)} .imp-high{color:var(--hi)} .imp-medium{color:var(--med)} .imp-low{color:var(--low)}
+.ctx{color:var(--muted)} .opts{display:grid;gap:6px;margin:10px 0}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.opt input{margin-top:4px} .key{font-weight:700;color:var(--acc);min-width:1.2em}
+.reco{border-left:3px solid var(--acc);padding-left:10px}
+.row{display:flex;gap:8px;align-items:stretch} textarea{flex:1;font:inherit;background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;resize:vertical}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed} button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.state{margin:.4em 0 0;font-size:.85rem;color:var(--muted)} .q.answered .state{color:var(--low)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px}
+.bar .in{max-width:860px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar select{font:inherit;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px}
+#progress{flex:1 1 160px;color:var(--muted)} #out{flex:1 1 100%;width:100%;min-height:9em;margin-top:8px;font:13px/1.4 ui-monospace,monospace;display:none}
+#out.show{display:block} .hidden{display:none} code{font-family:ui-monospace,monospace;font-size:.9em}
+</style></head><body><main>
+<h1>Grill-Me: Kaksin design boards — Round 2</h1>
+<div class="intro"><p><strong>The idea:</strong> design boards in Kaksin — boards you or the agent create, to sketch UI, draw diagrams and write text (lists, plans, API pseudocode), used in the design discussion with the agent, which works on them at a human pace like it does with code.</p>
+<p><strong>How to answer:</strong> pick an option and/or write a note. Blank answers take the <strong>recommendation</strong> — except <span class="imp imp-blocking">Blocking</span> ones, which need your own answer. Answers are saved in this browser. When done, press <strong>Copy answers</strong> and paste the text back to me.</p>
+<details open><summary>Why this round</summary><p>Given your answers, these follow-ups come from one tension: <strong>A2 (a)</strong> makes Notes
+boards Markdown files written with the agent&#x27;s existing code tools, while <strong>A3 (c)</strong>
+keeps boards in Kaksin&#x27;s own storage (~/.kaksin), never in the repo. The code tools
+only write inside the workspace, and the agents&#x27; built-in read tools (view/glob/grep)
+only see the workspace too. Also: no Kaksin backend sends images today, so B5 (b)&#x27;s
+snapshot needs per-backend work.</p></details></div>
+<section><h2>A. Boards outside the workspace</h2><article class="q" id="q-A1" data-imp="High">
+<header><span class="qid">A1</span><h3>How does the agent address a board?</h3><span class="imp imp-high">High</span></header>
+
+<div class="opts" role="radiogroup" aria-label="A1 options"><label class="opt"><input type="radio" name="A1" value="a"><span class="key">a</span><span>A virtual path prefix, e.g. <code>board:login-notes</code> / <code>board:login-sketch</code>: type_code, replace_code and show_file accept it for Notes boards (same pacing, marks, rewind); a read_board tool returns a board&#x27;s text (and snapshot); sketch tools take the same name</span></label><label class="opt"><input type="radio" name="A1" value="b"><span class="key">b</span><span>Separate tools for notes (write_note, edit_note) that mirror type_code / replace_code</span></label></div>
+<p class="reco"><strong>Recommendation:</strong> (a) — one pacing path for all text, and <code>board:</code> can never collide with a real file.</p>
+<div class="row"><textarea name="A1-note" rows="2" placeholder="Optional note" aria-label="A1 note"></textarea>
+<button type="button" class="use-reco" data-q="A1" >Use reco</button></div>
+<p class="state" aria-live="polite"></p>
+</article><article class="q" id="q-A2" data-imp="Medium">
+<header><span class="qid">A2</span><h3>What is a board attached to?</h3><span class="imp imp-medium">Medium</span></header>
+
+<div class="opts" role="radiogroup" aria-label="A2 options"><label class="opt"><input type="radio" name="A2" value="a"><span class="key">a</span><span>The workspace folder: every session in that folder sees the same boards</span></label><label class="opt"><input type="radio" name="A2" value="b"><span class="key">b</span><span>The session: each pairing session has its own boards</span></label><label class="opt"><input type="radio" name="A2" value="c"><span class="key">c</span><span>Global: one library of boards across all workspaces</span></label></div>
+<p class="reco"><strong>Recommendation:</strong> (a) — a design belongs to a project; new sessions on the same code find the earlier sketches.</p>
+<div class="row"><textarea name="A2-note" rows="2" placeholder="Optional note" aria-label="A2 note"></textarea>
+<button type="button" class="use-reco" data-q="A2" >Use reco</button></div>
+<p class="state" aria-live="polite"></p>
+</article><article class="q" id="q-A3" data-imp="Medium">
+<header><span class="qid">A3</span><h3>Getting a board into the repo when you want it there</h3><span class="imp imp-medium">Medium</span></header>
+
+<div class="opts" role="radiogroup" aria-label="A3 options"><label class="opt"><input type="radio" name="A3" value="a"><span class="key">a</span><span>An Export button (Markdown for notes; .excalidraw, SVG or PNG for sketches) into a folder you pick (default <code>design/</code>), plus an export_board tool the agent uses only when you ask</span></label><label class="opt"><input type="radio" name="A3" value="b"><span class="key">b</span><span>The Export button only</span></label><label class="opt"><input type="radio" name="A3" value="c"><span class="key">c</span><span>No export in v1</span></label></div>
+<p class="reco"><strong>Recommendation:</strong> (a) — &quot;put that sketch in the repo&quot; is a natural thing to ask mid-session.</p>
+<div class="row"><textarea name="A3-note" rows="2" placeholder="Optional note" aria-label="A3 note"></textarea>
+<button type="button" class="use-reco" data-q="A3" >Use reco</button></div>
+<p class="state" aria-live="polite"></p>
+</article><article class="q" id="q-A4" data-imp="Medium">
+<header><span class="qid">A4</span><h3>The sketch snapshot (B5) where a backend can&#x27;t send images yet</h3><span class="imp imp-medium">Medium</span></header>
+
+<div class="opts" role="radiogroup" aria-label="A4 options"><label class="opt"><input type="radio" name="A4" value="a"><span class="key">a</span><span>Ship text-first; add the snapshot backend by backend (Copilot, Claude, OpenAI-compatible) as each supports images; text-only elsewhere</span></label><label class="opt"><input type="radio" name="A4" value="b"><span class="key">b</span><span>Don&#x27;t ship sketch reading until every backend can send the snapshot</span></label></div>
+<p class="reco"><strong>Recommendation:</strong> (a) — the text description already covers diagrams well; the image is an upgrade for UI layout.</p>
+<div class="row"><textarea name="A4-note" rows="2" placeholder="Optional note" aria-label="A4 note"></textarea>
+<button type="button" class="use-reco" data-q="A4" >Use reco</button></div>
+<p class="state" aria-live="polite"></p>
+</article><article class="q" id="q-A5" data-imp="Low">
+<header><span class="qid">A5</span><h3>How the agent knows which boards exist</h3><span class="imp imp-low">Low</span></header>
+
+<div class="opts" role="radiogroup" aria-label="A5 options"><label class="opt"><input type="radio" name="A5" value="a"><span class="key">a</span><span>A short list (name, type, last change) in each prompt&#x27;s context, plus a list_boards tool</span></label><label class="opt"><input type="radio" name="A5" value="b"><span class="key">b</span><span>Only the list_boards tool</span></label></div>
+<p class="reco"><strong>Recommendation:</strong> (a) — cheap, and the agent will refer to &quot;the login sketch&quot; without an extra call.</p>
+<div class="row"><textarea name="A5-note" rows="2" placeholder="Optional note" aria-label="A5 note"></textarea>
+<button type="button" class="use-reco" data-q="A5" >Use reco</button></div>
+<p class="state" aria-live="polite"></p>
+</article><article class="q" id="q-A6" data-imp="Low">
+<header><span class="qid">A6</span><h3>The wireframe kit for v1</h3><span class="imp imp-low">Low</span></header>
+<p class="ctx">Proposed components: button, text input, checkbox, toggle, select, card, list, table, navbar, sidebar, tabs, modal, image placeholder, text block. Each expands into ordinary shapes.</p>
+
+<p class="reco"><strong>Recommendation:</strong> accept this list; add or remove in a note.</p>
+<div class="row"><textarea name="A6-note" rows="2" placeholder="Your answer (free text)" aria-label="A6 note"></textarea>
+<button type="button" class="use-reco" data-q="A6" >Use reco</button></div>
+<p class="state" aria-live="polite"></p>
+</article></section>
+</main>
+<div class="bar"><div class="in">
+<span id="progress"></span>
+<label>Show <select id="filter"><option value="all">all</option><option value="high">High and up</option><option value="open">unanswered</option></select></label>
+<button type="button" id="reset">Reset</button>
+<button type="button" class="primary" id="copy">Copy answers</button>
+<textarea id="out" readonly aria-label="Answers to copy"></textarea>
+</div></div>
+<script>
+const QS = [{"id": "A1", "importance": "High", "n": 2}, {"id": "A2", "importance": "Medium", "n": 3}, {"id": "A3", "importance": "Medium", "n": 3}, {"id": "A4", "importance": "Medium", "n": 2}, {"id": "A5", "importance": "Low", "n": 2}, {"id": "A6", "importance": "Low", "n": 0}];
+const KEY = "grill-kaksin-design-boards-v" + 2;
+const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+const rank = {Blocking:3, High:2, Medium:1, Low:0};
+function val(id){ const r=document.querySelector(`input[name="${id}"]:checked`); const n=document.querySelector(`textarea[name="${id}-note"]`).value.trim(); return {opt:r?r.value:"", note:n}; }
+function answerText(q){ const v=val(q.id); const reco = saved[q.id+"-reco"]; if(v.opt) return v.note? `${v.opt} — ${v.note}` : v.opt; if(v.note) return v.note; if(reco) return "reco"; return ""; }
+function save(){ for(const q of QS){ const v=val(q.id); saved[q.id]=v.opt; saved[q.id+"-note"]=v.note; } localStorage.setItem(KEY, JSON.stringify(saved)); refresh(); }
+function refresh(){ let done=0, blockOpen=[]; const f=document.getElementById("filter").value;
+ for(const q of QS){ const el=document.getElementById("q-"+q.id); const a=answerText(q); el.classList.toggle("answered", !!a);
+  el.querySelector(".state").textContent = a ? "Answer: "+a : (q.importance==="Blocking" ? "Needs your answer" : "Blank → recommendation");
+  if(a) done++; else if(q.importance==="Blocking") blockOpen.push(q.id);
+  const hide = (f==="high" && rank[q.importance]<2) || (f==="open" && !!a); el.classList.toggle("hidden", hide); }
+ document.getElementById("progress").textContent = `${done} / ${QS.length} answered` + (blockOpen.length? ` · Blocking open: ${blockOpen.join(", ")}` : ""); }
+for(const q of QS){ if(saved[q.id]){ const r=document.querySelector(`input[name="${q.id}"][value="${saved[q.id]}"]`); if(r) r.checked=true; }
+ document.querySelector(`textarea[name="${q.id}-note"]`).value = saved[q.id+"-note"]||""; }
+document.addEventListener("change", save); document.addEventListener("input", (ev)=>{ if(ev.target.matches(".q textarea")) save(); });
+document.querySelectorAll(".use-reco").forEach(b=>b.addEventListener("click",()=>{ const id=b.dataset.q; document.querySelectorAll(`input[name="${id}"]`).forEach(r=>r.checked=false); saved[id+"-reco"]=true; save(); }));
+document.addEventListener("change", (ev)=>{ if(ev.target.type==="radio") { delete saved[ev.target.name+"-reco"]; save(); } });
+document.getElementById("filter").addEventListener("change", refresh);
+document.getElementById("reset").addEventListener("click",()=>{ if(!confirm("Clear all answers?")) return; localStorage.removeItem(KEY); location.reload(); });
+document.getElementById("copy").addEventListener("click", async()=>{
+ const lines=["Grill-Me: Kaksin design boards — Round 2 — answers"]; const open=[];
+ for(const q of QS){ let a=answerText(q); if(!a){ if(q.importance==="Blocking") open.push(q.id); a = q.importance==="Blocking" ? "(BLOCKING — no answer yet)" : "reco (default — not reviewed)"; } lines.push(`${q.id}: ${a}`); }
+ const text=lines.join("\n"); const out=document.getElementById("out"); out.value=text; out.classList.add("show");
+ let ok=false; try{ await navigator.clipboard.writeText(text); ok=true; }catch(e){ out.select(); try{ ok=document.execCommand("copy"); }catch(_){} }
+ document.getElementById("copy").textContent = ok ? "Copied ✓" : "Select & copy below";
+ if(open.length) alert("Still blocking: "+open.join(", ")+" — those need your own answer."); setTimeout(()=>document.getElementById("copy").textContent="Copy answers",2500); });
+refresh();
+</script></body></html>
