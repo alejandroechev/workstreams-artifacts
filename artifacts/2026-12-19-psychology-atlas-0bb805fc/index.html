@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Psychology Atlas | Short programs for psychologists in Chile</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.5 system-ui,sans-serif;color:#163f3c;background:#f7f6ef;--line:#d7ded5;--muted:#506b65;--accent:#006e60}
+body,h1,h2,h3,p{margin:0}
+header{background:#093f3d;color:white;position:relative;overflow:hidden}
+.wrap{max-width:1280px;margin:auto;padding:0 4%}
+header .wrap{position:relative;padding-block:30px 46px}
+header svg{position:absolute;right:0;bottom:0;width:49%;height:100%}
+small,.cap,label{font:bold 11px/1.5 system-ui;letter-spacing:.105em;text-transform:uppercase}
+header small{color:#bee7d7}
+h1{font:normal clamp(2.5rem,6vw,5rem)/1.12 Georgia,serif;letter-spacing:-.045em;margin:14px 0 10px}
+header p{color:#e2f0e8;max-width:54%}
+button,select,input{font:inherit;color:inherit;background:white;border:1px solid #bccdc6;border-radius:9px;padding:10px 12px;min-height:44px}
+button,select,summary{cursor:pointer}
+button:hover,select:hover{border-color:var(--accent)}
+:focus-visible{outline:3px solid #dc8336;outline-offset:3px}
+.bar,.row,nav,.foot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar{position:relative;margin-top:-24px}
+input{flex:1;min-width:0;padding:16px 18px;box-shadow:0 4px 14px #14383110}
+nav{margin:18px 0 26px;gap:7px}
+nav button{font-size:14px;border-radius:24px;padding:8px 15px;background:transparent}
+button[aria-pressed=true],.primary{background:var(--accent);color:white;border-color:transparent}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:32px;align-items:start}
+aside{position:sticky;top:12px;max-height:96vh;overflow:auto;padding:4px}
+label{display:block;margin:16px 0;color:var(--muted)}
+select{display:block;margin-top:5px;width:100%;font:normal 16px system-ui;letter-spacing:0;color:#163f3c}
+.row,.foot{justify-content:space-between}
+h2{font:normal 26px Georgia,serif}
+.text{color:var(--accent);border:0;background:none;text-decoration:underline;font-size:14px;padding:6px}
+#sort{width:auto;margin:0;font-size:14px}
+#cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:16px 0}
+article{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:0 2px 5px #163f3c04}
+article small{color:var(--accent);letter-spacing:.06em}
+.tag{background:#e0f2e9;color:#136155;font-size:12px;padding:4px 9px;border-radius:6px;font-weight:600}
+.placement{background:#f9e8d2;color:#844114}
+h3{font:normal 25px/1.15 Georgia,serif;letter-spacing:-.025em}
+.sub,article p,details,footer{font-size:14px;color:var(--muted)}
+.facts{border-block:1px solid var(--line);padding:10px 0;font-size:14px}
+.foot{margin-top:auto;padding-top:6px}
+a{color:var(--accent);font-weight:650;text-underline-offset:3px}
+.foot a{padding-block:10px;font-size:14px}
+.save{min-width:44px;font-size:14px}
+details{margin:16px 0}
+summary{font-weight:650;color:#245950}
+details p{margin:8px 0;max-width:82ch}
+#toggle,[hidden]{display:none}
+footer{margin-block:32px;padding-block:18px;border-top:1px solid var(--line)}
+#empty{padding:40px 0}
+@media(max-width:960px){.layout{grid-template-columns:1fr}aside{display:none;position:static;max-height:none;overflow:visible}aside.open{display:block}#toggle{display:block}#fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{margin:0}header svg{width:42%}}
+@media(max-width:680px){#cards{grid-template-columns:1fr}header svg{width:40%;height:54%;bottom:auto;top:0;opacity:.6}header p{max-width:100%;font-size:14px}header .wrap{padding-top:17px}h1{font-size:2.35rem}nav button{font-size:13px;padding:6px 11px}h2{font-size:21px}.layout{gap:14px}#sort{max-width:46%}article{padding:16px}.bar{gap:5px}input{padding-inline:10px}#fields label{min-width:0}}
+</style>
+<header>
+<svg viewBox="0 0 570 285" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><pattern id="lines" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(37)"><path d="M0 0V9" stroke="#a0d9bd" stroke-width="2"/></pattern></defs>
+<circle cx="362" cy="117" r="69" fill="#ffbc81"/>
+<g fill="none" stroke="#abd4c6" opacity=".45"><circle cx="362" cy="117" r="94"/><circle cx="362" cy="117" r="119"/><circle cx="362" cy="117" r="144"/></g>
+<path fill="#398579" d="M0 273L160 126l59 39 67-79 126 117 102-79 56 20v141H0"/>
+<path fill="#94ceae" d="M170 285l215-142 36 28 69-83 80 64v133"/>
+<path fill="#0c5750" d="M0 285l142-87 81 28 72-39 126 49 149-77v126"/>
+<path fill="url(#lines)" d="M192 285l136-53 104 25 138-83v111"/>
+<path d="M50 61Q171 7 274 126T523 133" stroke="#fff7da" stroke-dasharray="4 6" fill="none" stroke-width="2"/>
+<g fill="#fff7da"><circle cx="50" cy="61" r="5"/><circle cx="523" cy="133" r="5"/></g>
+</svg>
+<div class="wrap"><small>Chile &nbsp; / &nbsp; 2026 – 2027 field guide</small>
+<h1>Psychology Atlas</h1>
+<p>Short courses, workshops and placements for psychologists based in Chile. All under three months.</p></div>
+</header>
+<main class="wrap">
+<div class="bar"><input type="search" id="q" aria-label="Search opportunities" placeholder="Search topic, city, provider…" autocomplete="off"><button id="toggle" aria-controls="filters" aria-expanded="false">Filters</button></div>
+<nav aria-label="Quick filters"></nav>
+<div class="layout">
+<aside id="filters" aria-label="Filter opportunities"><div class="row"><h2>Filters</h2><button class="text reset">Clear all</button></div><div id="fields"></div></aside>
+<section aria-label="Directory">
+<div class="row"><h2 id="total" aria-live="polite"></h2><select id="sort" aria-label="Sort opportunities"><option>Guide order</option><option>Start date</option><option>Shortest first</option><option>Title A–Z</option></select></div>
+<details><summary>Eligibility, fees &amp; research notes · 19 Dec 2026</summary>
+<p>Includes Chilean programs, open courses and international application routes. Most providers do not list Chile individually. Check seats, language, credential equivalence, local credit recognition and prices with each provider. Dates are in 2027 unless marked. Flexible study times are estimates, not access limits.</p>
+<p>Placements charge participants; they are not jobs. Confirm supervision, permitted duties, consent, insurance, visas and refund terms before paying. A Chilean degree alone does not authorize independent practice abroad. See <a href="https://www.projects-abroad.org/faqs/">Projects Abroad</a> and <a href="https://www.internhq.com/faqs/">Intern Abroad HQ</a>. Prices exclude travel unless indicated. Country means host, including remote placements.</p>
+<p>Search ignores accents and matches all words. Saves stay in this browser. Duration filters use elapsed time including gaps, or estimated effort for self-study at 10 hours/week.</p>
+</details>
+<div id="cards"></div><div id="empty" hidden>No matches. <button class="text reset">Clear all filters</button></div>
+</section></div>
+<footer><strong>On the horizon · not included in the 68</strong><p><a href="https://www.cip2027.org/">Interamerican Congress of Psychology</a> · Belo Horizonte, Brazil · July 26–30. Registration expected in 2027.</p><p><a href="https://mooc.utas.edu.au/course/20592/Understanding_Traumatic_Brain_Injury__2027.html">Understanding Traumatic Brain Injury</a> · University of Tasmania · 10 hours, free online · opens in 2027.</p></footer>
+</main>
+<script>
+const items=[];
+// Group defaults: provider, format, country, language, type and official link prefix.
+function group(provider,format,country,language,type,base,rows){
+ for(const line of rows.trim().split('\n')){
+  const [title,topic,start,dates,days,price,path,note,host,place,requirement,org]=line.split('|');
+  const fee=price==='Free'?'Free':note.includes('€385')?'Scholarships':price==='See provider'?'Check price':'Paid';
+  items.push({id:items.length,title,topic,start,dates,days:+days,price,url:base+path,note,country:host||country,place,language,type,format,provider:org||provider,fee,requirement:requirement||'General entry'});
+ }
+}
+group('Iscte / EUDA','In person','Portugal','English','Program','https://ipps.iscte-iul.pt/en/courses/short-courses/european-drugs-',`
+European Drugs Summer School|Addictions|0628|Jun 28 – Jul 8 · 11 days|11|€670 early / €770|summer-school|Prevention campaigns and field visits. Five awards reduce tuition to €385. Apply before Apr 1 for funding; final Jun 4.||Lisbon
+European Drugs Winter School|Addictions|0405|Apr 5–15 · 60 h|11|€670 early / €770|winter-school|Crack cocaine, urban responses and site visits. Early Jan 15; final Mar 19. Confirm €385 awards: scholarship text lists a conflicting year.||Lisbon`);
+group('University of Amsterdam','In person','Netherlands','English','Program','https://',`
+Mental Health, Youth and Society|Youth|0623|Jun 23 – Jul 13 · 3 weeks|21|€2,200 + €25 application|www.uva.nl/en/summerschool/summer-programmes/mental-health-youth-and-society/how-to-apply|Prevention and addiction, 6 EC. Apply by Feb 7 early or Mar 21 final with passport, transcript, CV and motivation letter.||Amsterdam
+Schema Therapy Training|Psychotherapy|0305|Mar 5–7 & May 7–9 · 6 teaching days|66|€575/module or €1,000 both|hilarykloss.com/schema-therapy-training-prague-with-dr-hilary-kloss|Two trips. Master's and licensed practice required; confirm qualification equivalence. Not full certification.|Czechia|Prague|Advanced credentials|Schema Minds
+Anthropology and Psychotherapy|Psychotherapy|0710|Jul 10–17 · 1 week|8|£1,515–2,595|lifelong-learning.ox.ac.uk/courses/being-a-human-being-anthropology-and-psychotherapy-as-existential-human-science-o26i201ssr/|Existential perspectives in small seminars and tutorials. Register by Apr 30. Price varies by accommodation.|UK|Oxford||University of Oxford
+Management of Organisations|Work & behavior|0614|Jun 14 – Jul 2 · 3 weeks|21|£4,620 + £65 application|www.lse.ac.uk/study-at-lse/summer-schools/summer-school/courses/business-and-management/mg130|Work psychology, leadership and teams. General English and admission rules apply.|UK|London||LSE
+Consumer Behaviour|Work & behavior|0705|Jul 5–23 · 3 weeks|21|£4,620 + £65 application|www.lse.ac.uk/study-at-lse/summer-schools/summer-school/courses/business-and-management/mg103|Decision-making and consumer psychology. General English and admission rules apply.|UK|London||LSE`);
+group('Neuropsychology SA','In person','South Africa','English','Workshop','https://',`
+Brains Without Borders|Neuropsychology|0414|Apr 14 · 1 day|1|ZAR 2,650 early / 2,850|www.neuropsychologysa.co.za/upcoming-events/brains-without-borders-cross-cultural-neuropsychology-conference/|Cross-cultural test adaptation. Early Jan 31; final Mar 31. Conference Apr 15–16 separate.||Cape Town
+Traumatic Stress Workshops|Trauma|0318|Mar 18 · 1 day|1|AUD 445–495|acots.eventsairsite.com/registration|Two half-day workshops. Optional conference Mar 19–20.|Australia|Sydney||ACOTS`);
+group('Trauma Research Foundation','Hybrid','USA','English','Conference','https://traumaresearchfoundation.org/lp/',`
+International Trauma Conference|Trauma|0519|May 19–22 · 4 days|4|See provider|38th-annual-trauma-conference/|Attend online or in New York. Neuroscience and embodiment; up to 30 CE credits for eligible sessions.||New York`);
+group('Projects Abroad','In person','Jamaica','English','Placement','https://www.projects-abroad.org/projects/psychology-internship-',`
+Psychology internship|Psychotherapy||Flexible · 2 weeks|14|US$2,870|jamaica/|18+. Completed psychology qualification accepted. Play therapy and counselling exposure with local staff.||Mandeville|Relevant study
+Psychology shadowing|Psychotherapy||Flexible · 2 weeks|14|US$2,870|mongolia/|General shadowing open to all. Clinical setting requires two years of relevant study. Ask about language support.|Mongolia`);
+group('Intern Abroad HQ','In person','Spain','English','Placement','https://www.internhq.com/destinations/',`
+Psychology in Athens|Psychotherapy||Flexible · 2 weeks|14|US$2,479|greece/psychology-in-athens/|One year of relevant study. Greek may limit patient interaction.|Greece|Athens|Relevant study
+Psychology in Valencia|Psychotherapy||Flexible · 4 weeks|28|US$3,618|spain/psychology-in-valencia/|One year of relevant study. Spanish useful alongside required English.||Valencia|Relevant study
+Psychology in Cape Town|Psychotherapy||Flexible · 4 weeks|28|US$2,342|south-africa/psychology-in-cape-town/|Relevant degree completed within 24 months.|South Africa|Cape Town|Recent graduate
+Mental Health Support|Community||Flexible · 4 weeks|28|US$3,195|belize/mental-health-support-in-belize/|Recent graduates with relevant study. Confirm graduation window.|Belize||Recent graduate
+Psychology in Barcelona|Psychotherapy||Flexible · 4 weeks|28|US$3,913|spain/psychology-in-barcelona/|Recent graduates with relevant study. Confirm graduation window.||Barcelona|Recent graduate
+Psychology in Madrid|Psychotherapy||Flexible · 4 weeks|28|US$3,913|spain/psychology-in-madrid/|Recent graduates with relevant study. Confirm graduation window.||Madrid|Recent graduate`);
+group('Intern Abroad HQ','Online','India','English','Placement','https://www.internhq.com/remote-internships/psychology-and-social-work/',`
+Organizational psychology|Work & behavior||100 h · 3 weeks full-time / 5 part-time|21|US$1,119|organizational-psychology-india/|Remote. Nonstudents must be 21 or older.|||Age 21+
+Developmental psychology|Youth||100 h · 3 weeks full-time / 5 part-time|21|US$1,119|developmental-psychology-india/|Remote. One year of related study.|||Relevant study
+Introduction to counselling skills|Psychotherapy||100 h · 3 weeks full-time / 5 part-time|21|US$1,119|introduction-to-counseling-skills-india/|Remote introductory skills practice.
+Psychology from Spain|Psychotherapy||100 h · 3 weeks full-time / 5 part-time|21|US$1,119|psychology-from-spain/|Remote. One year of related study.|Spain||Relevant study
+Women's empowerment and psychology|Community||100 h · 3 weeks full-time / 5 part-time|21|US$1,119|womens-empowerment-and-psychology/|Remote. Community support resources for vulnerable women. 18+ with relevant education.|Jamaica||Relevant study`);
+group('Universidad de Chile','Hybrid','Chile','Spanish','Course','https://www.educa.saludpublica.uchile.cl/espsystem/?act=eiv.ficha&id=',`
+¿Cuál clínica y en qué modelo de salud mental comunitaria?|Community|0111|Jan 11–15 · 30 h|5|CLP 180,000|2616|Blended. Community mental health practice. 09:00–13:00 plus 10 independent hours.`);
+group('Universidad de Chile','In person','Chile','Spanish','Course','https://www.educa.saludpublica.uchile.cl/espsystem/?act=eiv.ficha&id=',`
+Salud mental y salud pública: Un caso, muchos sistemas|Community|0118|Jan 18–22 · 30 h|5|CLP 180,000|2629|Public mental health systems. 14:00–18:00 with virtual support and 10 independent hours.`);
+group('ADIPA','Online','Chile','Spanish','Course','https://adipa.cl/cursos/',`
+Trauma desde el psicoanálisis|Trauma|0105|Jan 5 & 12 · 8 h|8|CLP 21,990–30,000|abordaje-terapeutico-trauma-psicoanalisis|Live. Psychoanalytic approaches to complex trauma.
+Evaluación del trauma en NNA y validez forense|Trauma|0126|Jan 26–28 · 9 h|3|CLP 30,000|evaluacion-trauma-nna-criterios-validez-forense/|Live. Forensic assessment of children and adolescents using Chilean evidence.
+Atención psicológica durante el embarazo|Health|0127|Jan 27 & 29 · 8 h|3|CLP 30,000|atencion-psicologica-durante-el-embarazo-salud-mental-materna-y-estrategias-de-intervencion-clinica/|Live. Perinatal mental health and clinical intervention during pregnancy.
+Planes de apoyo individual y necesidades educativas especiales|Education|0202|Feb 2–4 · 9 h|3|CLP 19,990–30,000|diseno-planes-apoyo-individual-pai-estudiantes-nee/|Live. Individual support plans for students with special educational needs.
+Autismo, TDAH y altas capacidades|Neuropsychology|0216|Feb 16, 19 & 22 · 12 h|7|CLP 24,990–35,000|diagnostico-diferencial-neurodivergencia/|Live. Diagnóstico diferencial: autism, ADHD and giftedness.`);
+group('OPS / PAHO','Online','International','Spanish','Course','https://campus.paho.org/es/curso/',`
+Habilidades e intervenciones psicológicas|Psychotherapy||Self-paced · 18 h|14|Free|habilidades-intervenciones-psicologicas-personal-salud-servicios-sociales|Brief interventions, behavioural activation and clinical skills.
+Salud mental infantil y adolescente|Youth||Self-paced · 13 h|14|Free|mejorando-salud-mental-ninos|Child and adolescent mental health in primary care.
+Prevención de autolesión y suicidio|Crisis||Self-paced · 10 h|7|Free|prevencion-de-autolesion-suicidio-APS|Self-harm and suicide prevention in primary care. Second edition.
+AUDIT-DIT: alcohol e intervención breve|Addictions||Self-paced · 10 h|7|Free|Capacitac-Paquete-AUDIT|Alcohol screening, brief intervention and referral.
+mhGAP humanitario|Crisis||Self-paced · 12 h|14|Free|mhGAP-humanitario|Mental health in humanitarian emergencies.
+Primera ayuda psicológica en emergencias|Crisis||Self-paced · 10 h|7|Free|primera-ayuda-psicologica-pap-en-el-manejo-de-emergencias|Introductory psychological first aid.`);
+group('UNICEF Agora','Online','International','Spanish','Course','https://agora.unicef.org/course/info.php?id=',`
+Ni Silencio Ni Tabú|Youth||Self-paced · 4 h|7|Free|57211|Facilitate youth mental health workshops.
+Salud mental y apoyo psicosocial en educación|Crisis||Self-paced · 1 h|7|Free|53095&lang=es|Coordination in education emergencies.`);
+group('Universitat Autònoma de Barcelona','Online','Spain','Spanish','Course','https://www.coursera.org/learn/',`
+PAP para catástrofes naturales|Crisis||Self-paced · 1 week|7|Free|pap-primeros-auxilios-psicologicos-catastrofes-naturales|Psychological first aid for natural disasters. Abbreviated, no certificate.`);
+group('University of Tasmania','Online','Australia','English','Course','https://mooc.utas.edu.au/',`
+Preventing Dementia|Neuropsychology||Self-paced · 8 h|7|Free|landing/pdwp|Modifiable risk factors and brain health. Certificate available.
+Understanding Dementia|Neuropsychology||Self-paced · 21 h|21|Free|i/UDMOOC|Brain science, symptoms and care. Certificate available.`);
+group('Beck Institute','Online','USA','English','Workshop','https://beckinstitute.org/beck-institute-live-virtual-workshops/',`
+CBT for Youth|Youth|0208|Feb 8–10|3|US$600||Live CBT techniques for young clients.
+CBT for Insomnia|Health|0220|Feb 20 & 27|8|US$500||Live CBT-I for sleep difficulties.
+CBT for Weight Loss and Maintenance|Health|0308|Mar 8, 15 & 22|15|US$500||Three live half-days on sustained habit change.
+CBT for Anxiety in Youth|Youth|0503|May 3–5|3|US$600||Live interventions for child and adolescent anxiety.
+CBT for Addictive Disorders|Addictions|0621|Jun 21–23|3|US$500||Substance use, gambling, gaming and binge eating.
+Early-career CBT and Depression|Psychotherapy|0802|Aug 2–4|3|US$300||Graduate students and eligible early-career professionals only.|||Early career
+Recovery-oriented Cognitive Therapy|Psychotherapy|0909|Sep 9 & 16|8|US$500||CT-R for schizophrenia and serious mental health conditions.
+CBT for Emotion Dysregulation in Youth|Youth|0927|Sep 27–29|3|US$600||Suicide prevention and externalizing difficulties.
+Training CBT Supervisors|Psychotherapy|1008|Oct 8, 15 & 22|15|US$450||Experienced clinicians with basic CBT training recommended.|||Experience advised
+CBT for Trauma|Trauma|1025|Oct 25–27|3|US$600||PTSD assessment and collaborative treatment.
+CBT for Chronic Pain|Health|1101|Nov 1–2|2|US$500||Chronic pain and medical conditions.
+CBT for Couples and Families|Psychotherapy|1115|Nov 15–16|2|US$500||Interventions for relationship patterns.`);
+group('Psychwire','Online','International','English','Course','https://psychwire.com/',`
+Motivational Interviewing|Psychotherapy|20261222|Dec 22, 2026 · 6 weeks|42|See provider|motivational-interviewing/mi-foundational|Foundational course, 10 h.
+EFT: Attachment Science in Practice|Psychotherapy|20261222|Dec 22, 2026 · 6 weeks|42|See provider|sue-johnson/eft-attachment-science|Emotionally focused therapy, 16 h.
+EMDR for Complex Trauma|Trauma|20261222|Dec 22, 2026 · 6 weeks|42|See provider|emdr/emdr-for-complex-trauma|Only for EMDR-trained therapists. 16 h.|||Advanced credentials
+ACT for Beginners|Psychotherapy|0126|Jan 26 · 6 weeks|42|See provider|harris/act-beginners|Acceptance and commitment therapy foundations, 16 h.
+ACT as a Brief Intervention|Psychotherapy|0126|Jan 26 · 6 weeks|42|See provider|harris/act-brief-intervention|Short interventions, 8 h.
+ACT for Adolescents|Youth|0126|Jan 26 · 6 weeks|42|See provider|harris/act-adolescents|Age-appropriate interventions, 16 h.
+Trauma-Focused ACT|Trauma|0126|Jan 26 · 6 weeks|42|See provider|harris/trauma-focused-act|Trauma and dissociation, 16 h.
+ACT for ADHD|Neuropsychology|0126|Jan 26 · 4 weeks|28|See provider|harris/act-for-adhd|Practical approaches for TDAH, 12 h.
+DBT Skills|Psychotherapy|0202|Feb 2 · 6 weeks|42|See provider|linehan/dbt-skills|Dialectical behavior therapy skills, 15 h.`);
+group('Coursera','Online','International','Spanish','Course','https://www.coursera.org/learn/',`
+Salud mental y atención psicosocial|Community||Self-paced · 2 weeks|14|See provider|salud-mental-y-atencion-psicosocial|Community approaches and psychosocial support.
+Depresión a lo largo del ciclo vital|Health||Self-paced · 2 weeks|14|See provider|entendiendo-la-depresion-a-lo-largo-del-ciclo-vital|Depression across the lifespan.|Colombia|||Universidad de los Andes
+Promoción de habilidades socioemocionales|Education||Self-paced · 3 weeks|21|See provider|socioemocional|Design programs for social and emotional learning.
+Resiliencia y regulación emocional|Health||Self-paced · 8 h|7|See provider|resiliencia|Resilience and emotion regulation.
+Psychological First Aid 2.0|Crisis||Self-paced · 2 weeks|14|See provider|psychological-first-aid-uab|Primeros auxilios psicológicos. Spanish video with English subtitles.|Spain|||Universitat Autònoma de Barcelona`);
+group('University of Bath','Online','UK','English / Spanish','Course','https://www.futurelearn.com/courses/',`
+Good Practice in Autism Education|Education||Flexible · 4 weeks|28|See provider|autism-education|Inclusive education for autistic children. Autismo. 3 h/week.`);
+const $=id=>document.getElementById(id);
+const key='psychology-atlas-0bb805fc';
+let saved=new Set();
+try{saved=new Set(JSON.parse(localStorage.getItem(key)||'[]'))}catch{}
+const normalize=s=>s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
+for(const x of items){
+ x.date=x.start.length===4?'2027'+x.start:x.start||'99999999';
+ x.duration=x.days<=7?'Up to 1 week':x.days<=14?'Over 1–2 weeks':x.days<=28?'Over 2–4 weeks':'Over 4 weeks';
+ x.when=x.start?new Date(`${x.date.slice(0,4)}-${x.date.slice(4,6)}-01T12:00Z`).toLocaleDateString('en-GB',{month:'short',year:'numeric'}):'Flexible';
+ x.search=normalize(Object.values(x).join(' '));
+}
+const fields={type:'Opportunity',topic:'Specialty',country:'Host country',format:'Format',language:'Teaching language',duration:'Duration',fee:'Cost',requirement:'Entry profile',when:'Start month',provider:'Provider'};
+for(const [k,name] of Object.entries(fields)){
+ const label=document.createElement('label'),select=document.createElement('select');
+ label.textContent=name;select.id=k;select.add(new Option('All',''));
+ const values=[...new Set(items.flatMap(x=>x[k].split(k==='language'?' / ':undefined)))];
+ if(k==='duration')values.sort((a,b)=>a.startsWith('Up')?-1:b.startsWith('Up')?1:a.localeCompare(b));
+ else if(k==='when')values.sort((a,b)=>items.find(x=>x.when===a).date.localeCompare(items.find(x=>x.when===b).date));
+ else values.sort();
+ for(const value of values)select.add(new Option(value));
+ label.append(select);$('fields').append(label);
+}
+const shortcuts={'Online':x=>x.format==='Online'||x.provider==='Trauma Research Foundation','In person':x=>x.format!=='Online','Free':x=>x.fee==='Free','Spanish':x=>x.language.includes('Spanish'),'Placements':x=>x.type==='Placement','Saved':x=>saved.has(x.id)};
+const active=new Set(),nav=document.querySelector('nav');
+for(const name of Object.keys(shortcuts)){
+ const b=document.createElement('button');b.dataset.name=name;
+ b.onclick=()=>{
+  if(active.has(name))active.delete(name);
+  else{if(name==='Online'||name==='In person')active.delete(name==='Online'?'In person':'Online');active.add(name)}
+  render();
+ };
+ nav.append(b);
+}
+function render(){
+ const words=normalize($('q').value).trim().split(/\s+/);
+ const filters=Object.keys(fields).filter(k=>$(k).value);
+ const results=items.filter(x=>words.every(w=>x.search.includes(w))&&[...active].every(k=>shortcuts[k](x))&&filters.every(k=>{
+  const value=$(k).value;
+  if(k==='language')return x.language.includes(value);
+  if(k==='format'&&value!=='Hybrid')return shortcuts[value](x);
+  if(k==='fee'&&value==='Paid')return x.fee==='Paid'||x.fee==='Scholarships';
+  return x[k]===value;
+ }));
+ const sort=$('sort').selectedIndex;
+ if(sort)results.sort((a,b)=>sort===1?a.date.localeCompare(b.date):sort===2?a.days-b.days:a.title.localeCompare(b.title));
+ for(const b of nav.children){
+  const name=b.dataset.name;b.setAttribute('aria-pressed',active.has(name));
+  b.textContent=name+(name==='Saved'?` (${saved.size})`:'');
+ }
+ $('toggle').textContent='Filters'+(filters.length?` (${filters.length})`:'');
+ $('total').textContent=`${results.length} of ${items.length} options`;
+ $('empty').hidden=results.length>0;
+ $('cards').innerHTML=results.map(x=>`<article>
+ <div class="row"><small>${[x.place,x.country].filter(Boolean).join(' · ')}</small><span class="tag ${x.type==='Placement'?'placement':''}">${x.type==='Placement'?'Fee-based placement':x.type}</span></div>
+ <div><h3>${x.title}</h3><div class="sub">${x.provider} · ${x.topic}</div></div>
+ <div class="facts"><b>${x.dates}</b><br>${x.format} · ${x.language}</div>
+ <p>${x.note}</p><strong>${x.price}</strong>
+ <div class="foot"><a href="${x.url}" target="_blank" rel="noopener noreferrer">View ${x.provider==='Beck Institute'?'calendar':'program'} ↗</a>
+ <button class="save" data-id="${x.id}" aria-label="Save ${x.title}" aria-pressed="${saved.has(x.id)}">${saved.has(x.id)?'Saved':'Save'}</button></div></article>`).join('');
+}
+$('cards').onclick=e=>{
+ if(!e.target.matches('.save'))return;
+ const id=+e.target.dataset.id;
+ if(saved.has(id))saved.delete(id);else saved.add(id);
+ try{localStorage.setItem(key,JSON.stringify([...saved]))}catch{}
+ render();(document.querySelector(`[data-id="${id}"]`)||nav.lastElementChild).focus({preventScroll:true});
+};
+$('toggle').onclick=()=>{$('toggle').setAttribute('aria-expanded',$('filters').classList.toggle('open'))};
+$('q').oninput=$('fields').onchange=$('sort').onchange=render;
+for(const b of document.querySelectorAll('.reset'))b.onclick=()=>{
+ for(const s of document.querySelectorAll('select'))s.selectedIndex=0;
+ $('q').value='';active.clear();render();$('q').focus();
+};
+render();
+</script>
+</html>
