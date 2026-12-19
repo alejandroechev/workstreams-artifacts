@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grill-Me: Kaksin design boards</title>
+<style>
+:root{--bg:#0f1117;--card:#181b24;--fg:#e6e8ef;--muted:#9aa3b5;--line:#2a2f3d;--acc:#7c9cff;--blk:#ff6b6b;--hi:#ffb84d;--med:#7c9cff;--low:#6bcf8f}
+@media (prefers-color-scheme: light){:root{--bg:#f6f7fb;--card:#fff;--fg:#1c2030;--muted:#5b6478;--line:#dde1ea;--acc:#3557d6}}
+*{box-sizing:border-box} body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--fg)}
+main{max-width:860px;margin:0 auto;padding:16px 14px 140px}
+h1{font-size:1.5rem;margin:.4em 0} h2{font-size:1.1rem;margin:1.6em 0 .6em;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.intro,.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
+.q header{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap} .q h3{font-size:1.05rem;margin:0;flex:1 1 260px}
+.qid{font-weight:700;color:var(--acc)} .imp{font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:999px;border:1px solid currentColor}
+.imp-blocking{color:var(--blk)} .imp-high{color:var(--hi)} .imp-medium{color:var(--med)} .imp-low{color:var(--low)}
+.ctx{color:var(--muted)} .opts{display:grid;gap:6px;margin:10px 0}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.opt input{margin-top:4px} .key{font-weight:700;color:var(--acc);min-width:1.2em}
+.reco{border-left:3px solid var(--acc);padding-left:10px}
+.row{display:flex;gap:8px;align-items:stretch} textarea{flex:1;font:inherit;background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;resize:vertical}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 12px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed} button.primary{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.state{margin:.4em 0 0;font-size:.85rem;color:var(--muted)} .q.answered .state{color:var(--low)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px}
+.bar .in{max-width:860px;margin:0 auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar select{font:inherit;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px}
+#progress{flex:1 1 160px;color:var(--muted)} #out{flex:1 1 100%;width:100%;min-height:9em;margin-top:8px;font:13px/1.4 ui-monospace,monospace;display:none}
+#out.show{display:block} .hidden{display:none} code{font-family:ui-monospace,monospace;font-size:.9em}
+</style></head><body><main>
+<h1>Grill-Me: Kaksin design boards</h1>
+<div class="intro"><p><strong>The idea:</strong> design boards in Kaksin — boards you or the agent create, to sketch UI, draw diagrams and write text (lists, plans, API pseudocode), used in the design discussion with the agent, which works on them at a human pace like it does with code.</p>
+<p><strong>How to answer:</strong> pick an option and/or write a note. Blank answers take the <strong>recommendation</strong> — except <span class="imp imp-blocking">Blocking</span> ones, which need your own answer. Answers are saved in this browser. When done, press <strong>Copy answers</strong> and paste the text back to me.</p>
+<details><summary>Grounding (what I checked first)</summary><p>Workstreams&#x27; Diagram tile (ADR 043) is Excalidraw (MIT, a React component) with named boards, Mermaid import, a software palette, and an agent API that reads a board as text (labelled shapes + connections) and queues Mermaid additions that the open tile converts. Kaksin&#x27;s client is plain TypeScript + CodeMirror 6 (no React), served by a Node server; code edits are paced tool calls (type_code / replace_code / show_file) recorded on a timeline with chapters, rewind, Follow file and take-the-wheel. So: Excalidraw in Kaksin means a small React island for the board view; Excalidraw has no built-in &#x27;draw at human pace&#x27; — pacing would be ours (add elements one by one through its scene API, type text in, optionally grow arrows/lines).</p></details></div>
+<section><h2>A. What a board is</h2><article class="q" id="q-A1" data-imp="Blocking">
+<header><span class="qid">A1</span><h3>One flexible board type, or separate types?</h3><span class="imp imp-blocking">Blocking</span></header>
+<p class="ctx">This is the fork you&#x27;re unsure about. Text on a drawing canvas is poor for long lists, plans or pseudocode (no outline, no wrapping, hard to type at pace); a text document can&#x27;t hold a UI sketch.</p>
+<div class="opts" role="radiogroup" aria-label="A1 options"><label class="opt"><input type="radio" name="A1" value="a"><span class="key">a</span><span>One canvas type: everything is drawn, text lives in text boxes / sticky notes on the canvas</span></label><label class="opt"><input type="radio" name="A1" value="b"><span class="key">b</span><span>Two types: Sketch boards (drawing canvas) and Notes boards (Markdown documents with live preview, Mermaid blocks rendered)</span></label><label class="opt"><input type="radio" name="A1" value="c"><span class="key">c</span><span>One mixed type: a canvas with embedded Markdown cards (rich text blocks you can place among shapes)</span></label><label class="opt"><input type="radio" name="A1" value="d"><span class="key">d</span><span>Two types now (b), with a path to add Markdown cards on canvases later</span></label></div>
+<p class="reco"><strong>Recommendation:</strong> (d) — two types now: each gets the right editor and the right agent pacing (typing for notes, drawing for sketches), and both reuse things Kaksin already has. Markdown cards on a canvas is a nice v2 once both halves work.</p>
+<div class="row"><textarea name="A1-note" rows="2" placeholder="Optional note" aria-label="A1 note"></textarea>
+<button type="button" class="use-reco" data-q="A1" disabled title="Blocking: needs your own answer">Use reco</button></div>
+<p class="state" aria-live="polite"></p>
+</article><article class="q" id="q-A2" data-imp="High">
+<header><span class="qid">A2</span><h3>Are Notes boards just Markdown files the agent edits with its normal code tools?</h3><span class="imp imp-high">High</span></header>
+<p class="ctx">If a Notes board is a .md file, the agent writes it with type_code / replace_code: human-pace typing, change marks, chapters, rewind and take-the-wheel all come for free. The board adds a rendered preview (and Mermaid) on top.</p>
+<div class="opts" role="radiogroup" aria-label="A2 options"><label class="opt"><input type="radio" name="A2" value="a"><span class="key">a</span><span>Yes: a Notes board is a Markdown file, edited by the existing tools, shown with an editor + rendered preview</span></label><label class="opt"><input type="radio" name="A2" value="b"><span class="key">b</span><span>No: a separate document model with its own tools (add_section, add_list_item, …)</span></label></div>
+<p class="reco"><strong>Recommendation:</strong> (a) — maximum reuse and zero new pacing code; the only new piece is the preview pane (and a &#x27;Notes&#x27; flavour of the tab).</p>
+<div class="row"><textarea name="A2-note" rows="2" placeholder="Optional note" aria-label="A2 note"></textarea>
+<button type="button" class="use-reco" data-q="A2" >Use reco</button></div>
+<p class="state" aria-live="polite"></p>
+</article><article class="q" id="q-A3" data-imp="High">
+<header><span class="qid">A3</span><h3>Where do boards live?</h3><span class="imp imp-high">High</span></header>
+<p class="ctx">Workspace files are visible in the explorer, versioned with the code, and readable by the agent with its normal read tools. App storage keeps the repo clean but hides boards from git and other tools.</p>
+<div class="opts" role="radiogroup" aria-label="A3 options"><label class="opt"><input type="radio" name="A3" value="a"><span class="key">a</span><span>Workspace folder <code>design/</code> (committed by default): <code>design/&lt;name&gt;.md</code> and <code>design/&lt;name&gt;.excalidraw</code></span></label><label class="opt"><input type="radio" name="A3" value="b"><span class="key">b</span><span>Hidden workspace folder <code>.kaksin/boards/</code> (gitignored by default, you choose to commit)</span></label><label class="opt"><input type="radio" name="A3" value="c"><span class="key">c</span><span>Kaksin&#x27;s own app storage (~/.kaksin), never in the repo; export to save a copy</span></label></div>
+<p class="reco"><strong>Recommendation:</strong> (a) — design artifacts next to the code they describe is the point of designing with the agent; <code>.excalidraw</code> opens on excalidraw.com and <code>.md</code> renders on GitHub. A setting can change the folder.</p>
+<div class="row"><textarea name="A3-note" rows="2" placeholder="Optional note" aria-label="A3 note"></textarea>
+<button type="button" class="use-reco" data-q="A3" >Use reco</button></div>
+<p class="state" aria-live="polite"></p>
+</article><article class="q" id="q-A4" data-imp="Low">
+<header><span class="qid">A4</span><h3>Who can create boards?</h3><span class="imp imp-low">Low</span></header>
+
+<div class="opts" role="radiogroup" aria-label="A4 options"><label class="opt"><input type="radio" name="A4" value="a"><span class="key">a</span><span>Both: you (a + button) and the agent (a create_board tool)</span></label><label class="opt"><input type="radio" name="A4" value="b"><span class="key">b</span><span>Only you; the agent works on boards you created</span></label></div>
+<p class="reco"><strong>Recommendation:</strong> (a) — &#x27;let me sketch that&#x27; from the agent should just happen, like creating a file.</p>
+<div class="row"><textarea name="A4-note" rows="2" placeholder="Optional note" aria-label="A4 note"></textarea>
+<button type="button" class="use-reco" data-q="A4" >Use reco</button></div>
+<p class="state" aria-live="polite"></p>
+</article></section><section><h2>B. Sketch boards</h2><article class="q" id="q-B1" data-imp="High">
+<header><span class="qid">B1</span><h3>Drawing engine</h3><span class="imp imp-high">High</span></header>
+<p class="ctx">Excalidraw matches the Workstreams Diagram tile and its file format; it needs React for that view (a few hundred KB gzipped, loaded only when a sketch opens). tldraw is polished but its licence needs a key/watermark for production use. A home-grown SVG canvas gives full control over pacing but is a lot of editor to build.</p>
+<div class="opts" role="radiogroup" aria-label="B1 options"><label class="opt"><input type="radio" name="B1" value="a"><span class="key">a</span><span>Excalidraw (MIT), mounted as a React island only in the board view, same .excalidraw format as Workstreams</span></label><label class="opt"><input type="radio" name="B1" value="b"><span class="key">b</span><span>tldraw</span></label><label class="opt"><input type="radio" name="B1" value="c"><span class="key">c</span><span>Our own minimal SVG canvas (boxes, arrows, text, freehand)</span></label></div>
+<p class="reco"><strong>Recommendation:</strong> (a) — proven in Workstreams, hand-drawn look suits design talk, files interoperate.</p>
+<div class="row"><textarea name="B1-note" rows="2" placeholder="Optional note" aria-label="B1 note"></textarea>
+<button type="button" class="use-reco" data-q="B1" >Use reco</button></div>
+<p class="state" aria-live="polite"></p>
+</article><article class="q" id="q-B2" data-imp="High">
+<header><span class="qid">B2</span><h3>How does the agent draw?</h3><span class="imp imp-high">High</span></header>
+<p class="ctx">Mermaid covers flows, sequences, classes and states (already converted to Excalidraw in Workstreams) but not UI sketches. UI needs positioned primitives.</p>
+<div class="opts" role="radiogroup" aria-label="B2 options"><label class="opt"><input type="radio" name="B2" value="a"><span class="key">a</span><span>Mermaid only (diagrams), converted to shapes</span></label><label class="opt"><input type="radio" name="B2" value="b"><span class="key">b</span><span>Primitive elements only (rectangle, ellipse, diamond, line, arrow between ids, text, frame) with x/y/size, as a compact list</span></label><label class="opt"><input type="radio" name="B2" value="c"><span class="key">c</span><span>Both: a <code>draw</code> tool taking either Mermaid or an element list, plus a small wireframe kit (button, input, checkbox, card, list, navbar, modal) that expands into primitives</span></label></div>
+<p class="reco"><strong>Recommendation:</strong> (c) — Mermaid for diagrams, primitives + a wireframe kit for UI sketches; the kit makes the agent&#x27;s UI drafts consistent and quick to read.</p>
+<div class="row"><textarea name="B2-note" rows="2" placeholder="Optional note" aria-label="B2 note"></textarea>
+<button type="button" class="use-reco" data-q="B2" >Use reco</button></div>
+<p class="state" aria-live="polite"></p>
+</article><article class="q" id="q-B3" data-imp="High">
+<header><span class="qid">B3</span><h3>What does &#x27;human pace&#x27; look like on a canvas?</h3><span class="imp imp-high">High</span></header>
+<p class="ctx">Code typing has a caret. On a canvas the equivalent is a visible &#x27;pen&#x27;: each element appears in turn, the view glides to it, text is typed in, and the agent narrates. Stroke animation (lines/arrows drawn progressively) is prettier but more work.</p>
+<div class="opts" role="radiogroup" aria-label="B3 options"><label class="opt"><input type="radio" name="B3" value="a"><span class="key">a</span><span>Element by element: each shape pops in (short fade/scale), its label is typed, arrows appear after both ends; the camera follows; narration first (like edits)</span></label><label class="opt"><input type="radio" name="B3" value="b"><span class="key">b</span><span>Same as (a) plus progressive stroke drawing for lines, arrows and outlines</span></label><label class="opt"><input type="radio" name="B3" value="c"><span class="key">c</span><span>Whole groups appear at once (one diagram = one step), no per-element pacing</span></label></div>
+<p class="reco"><strong>Recommendation:</strong> (a) now, (b) as polish later — it already reads as &#x27;drawing with you&#x27;, and the speed control/pause apply as with code.</p>
+<div class="row"><textarea name="B3-note" rows="2" placeholder="Optional note" aria-label="B3 note"></textarea>
+<button type="button" class="use-reco" data-q="B3" >Use reco</button></div>
+<p class="state" aria-live="polite"></p>
+</article><article class="q" id="q-B4" data-imp="Medium">
+<header><span class="qid">B4</span><h3>Can the agent change or remove what&#x27;s already on a sketch?</h3><span class="imp imp-medium">Medium</span></header>
+
+<div class="opts" role="radiogroup" aria-label="B4 options"><label class="opt"><input type="radio" name="B4" value="a"><span class="key">a</span><span>Yes: elements have stable ids; tools to move/resize, relabel, restyle and delete (each paced and narrated)</span></label><label class="opt"><input type="radio" name="B4" value="b"><span class="key">b</span><span>Add-only: the agent only adds; you tidy up</span></label></div>
+<p class="reco"><strong>Recommendation:</strong> (a) — design is iterative (&#x27;make the sidebar narrower&#x27;); add-only quickly becomes clutter.</p>
+<div class="row"><textarea name="B4-note" rows="2" placeholder="Optional note" aria-label="B4 note"></textarea>
+<button type="button" class="use-reco" data-q="B4" >Use reco</button></div>
+<p class="state" aria-live="polite"></p>
+</article><article class="q" id="q-B5" data-imp="High">
+<header><span class="qid">B5</span><h3>How does the agent read a sketch?</h3><span class="imp imp-high">High</span></header>
+<p class="ctx">Workstreams reads a board as text: labelled shapes, labelled connections. That works for diagrams, but layout (what&#x27;s next to what in a UI sketch) is lost without positions or an image.</p>
+<div class="opts" role="radiogroup" aria-label="B5 options"><label class="opt"><input type="radio" name="B5" value="a"><span class="key">a</span><span>Text only: elements with ids, types, labels, positions/sizes, groups/frames, connections</span></label><label class="opt"><input type="radio" name="B5" value="b"><span class="key">b</span><span>Text + a PNG snapshot attached when the model accepts images</span></label><label class="opt"><input type="radio" name="B5" value="c"><span class="key">c</span><span>Image only</span></label></div>
+<p class="reco"><strong>Recommendation:</strong> (b) — text is exact and cheap; the snapshot gives the model the gestalt of a UI sketch when it can see. Text-only fallback for models without vision.</p>
+<div class="row"><textarea name="B5-note" rows="2" placeholder="Optional note" aria-label="B5 note"></textarea>
+<button type="button" class="use-reco" data-q="B5" >Use reco</button></div>
+<p class="state" aria-live="polite"></p>
+</article></section><section><h2>C. Working together on boards</h2><article class="q" id="q-C1" data-imp="High">
+<header><span class="qid">C1</span><h3>Where do boards appear in the UI?</h3><span class="imp imp-high">High</span></header>
+
+<div class="opts" role="radiogroup" aria-label="C1 options"><label class="opt"><input type="radio" name="C1" value="a"><span class="key">a</span><span>Like files: a Boards group in the Files explorer (or its own rail pane) and boards open in the main area as tabs next to code files; Follow file follows the agent onto boards</span></label><label class="opt"><input type="radio" name="C1" value="b"><span class="key">b</span><span>A separate Design mode: a switch between Code and Design, each with its own main area</span></label></div>
+<p class="reco"><strong>Recommendation:</strong> (a) — one &#x27;what&#x27;s open&#x27; model; the agent moving from a sketch to the code that implements it is just a tab switch you can follow or not.</p>
+<div class="row"><textarea name="C1-note" rows="2" placeholder="Optional note" aria-label="C1 note"></textarea>
+<button type="button" class="use-reco" data-q="C1" >Use reco</button></div>
+<p class="state" aria-live="polite"></p>
+</article><article class="q" id="q-C2" data-imp="Medium">
+<header><span class="qid">C2</span><h3>When you draw while the agent is working</h3><span class="imp imp-medium">Medium</span></header>
+
+<div class="opts" role="radiogroup" aria-label="C2 options"><label class="opt"><input type="radio" name="C2" value="a"><span class="key">a</span><span>Same rule as code: editing a board while the agent drives is taking the wheel; handing back tells the agent what you changed on the board (a short diff: added/moved/removed elements, text changes)</span></label><label class="opt"><input type="radio" name="C2" value="b"><span class="key">b</span><span>Boards are always free-for-all: both can draw at once (last write wins per element)</span></label><label class="opt"><input type="radio" name="C2" value="c"><span class="key">c</span><span>A board the agent is drawing on is read-only to you until it finishes that step</span></label></div>
+<p class="reco"><strong>Recommendation:</strong> (a) — consistent with code, and the hand-back diff is exactly what makes your sketch part of the conversation.</p>
+<div class="row"><textarea name="C2-note" rows="2" placeholder="Optional note" aria-label="C2 note"></textarea>
+<button type="button" class="use-reco" data-q="C2" >Use reco</button></div>
+<p class="state" aria-live="polite"></p>
+</article><article class="q" id="q-C3" data-imp="Medium">
+<header><span class="qid">C3</span><h3>Pointing at things on a board in your messages</h3><span class="imp imp-medium">Medium</span></header>
+
+<div class="opts" role="radiogroup" aria-label="C3 options"><label class="opt"><input type="radio" name="C3" value="a"><span class="key">a</span><span>Selecting elements on a sketch (or text in a note) adds a chip to the ask box, like code selections: &#x27;these 3 shapes on Login sketch&#x27;</span></label><label class="opt"><input type="radio" name="C3" value="b"><span class="key">b</span><span>No selection chips; you describe in words</span></label></div>
+<p class="reco"><strong>Recommendation:</strong> (a) — &#x27;make this bigger&#x27; with a selection is the fastest design feedback loop; it reuses the chip mechanism.</p>
+<div class="row"><textarea name="C3-note" rows="2" placeholder="Optional note" aria-label="C3 note"></textarea>
+<button type="button" class="use-reco" data-q="C3" >Use reco</button></div>
+<p class="state" aria-live="polite"></p>
+</article><article class="q" id="q-C4" data-imp="Medium">
+<header><span class="qid">C4</span><h3>Timeline and rewind for boards</h3><span class="imp imp-medium">Medium</span></header>
+
+<div class="opts" role="radiogroup" aria-label="C4 options"><label class="opt"><input type="radio" name="C4" value="a"><span class="key">a</span><span>Each agent drawing step is a chapter (title, narration), appears in the Changes pane, and rewind shows the board as it was</span></label><label class="opt"><input type="radio" name="C4" value="b"><span class="key">b</span><span>Boards are outside the timeline (always current state)</span></label></div>
+<p class="reco"><strong>Recommendation:</strong> (a) — replaying how a design evolved is a big part of Kaksin&#x27;s value; store a scene snapshot (or ops) per step.</p>
+<div class="row"><textarea name="C4-note" rows="2" placeholder="Optional note" aria-label="C4 note"></textarea>
+<button type="button" class="use-reco" data-q="C4" >Use reco</button></div>
+<p class="state" aria-live="polite"></p>
+</article><article class="q" id="q-C5" data-imp="Low">
+<header><span class="qid">C5</span><h3>Can the agent point at a board area (like show_file)?</h3><span class="imp imp-low">Low</span></header>
+
+<div class="opts" role="radiogroup" aria-label="C5 options"><label class="opt"><input type="radio" name="C5" value="a"><span class="key">a</span><span>Yes: show_board(board, element ids or region) glides there and outlines them while it explains</span></label><label class="opt"><input type="radio" name="C5" value="b"><span class="key">b</span><span>Not needed for v1</span></label></div>
+<p class="reco"><strong>Recommendation:</strong> (a) — cheap once ids exist, and it matches show_file.</p>
+<div class="row"><textarea name="C5-note" rows="2" placeholder="Optional note" aria-label="C5 note"></textarea>
+<button type="button" class="use-reco" data-q="C5" >Use reco</button></div>
+<p class="state" aria-live="polite"></p>
+</article></section><section><h2>D. Scope</h2><article class="q" id="q-D1" data-imp="High">
+<header><span class="qid">D1</span><h3>Kaksin only, or Workstreams&#x27; Pair Pilot too?</h3><span class="imp imp-high">High</span></header>
+
+<div class="opts" role="radiogroup" aria-label="D1 options"><label class="opt"><input type="radio" name="D1" value="a"><span class="key">a</span><span>Kaksin first; port to Pair Pilot once it settles</span></label><label class="opt"><input type="radio" name="D1" value="b"><span class="key">b</span><span>Both at once (parity from day one)</span></label><label class="opt"><input type="radio" name="D1" value="c"><span class="key">c</span><span>Kaksin only</span></label></div>
+<p class="reco"><strong>Recommendation:</strong> (a) — the design will move a lot in the first rounds; one codebase iterates faster, then port the stable version.</p>
+<div class="row"><textarea name="D1-note" rows="2" placeholder="Optional note" aria-label="D1 note"></textarea>
+<button type="button" class="use-reco" data-q="D1" >Use reco</button></div>
+<p class="state" aria-live="polite"></p>
+</article><article class="q" id="q-D2" data-imp="High">
+<header><span class="qid">D2</span><h3>What&#x27;s in v1?</h3><span class="imp imp-high">High</span></header>
+<p class="ctx">A first slice that&#x27;s already useful for a design discussion.</p>
+<div class="opts" role="radiogroup" aria-label="D2 options"><label class="opt"><input type="radio" name="D2" value="a"><span class="key">a</span><span>Notes boards (Markdown + preview + Mermaid) and Sketch boards with: agent draw (Mermaid + primitives + wireframe kit), element-by-element pacing, read as text+snapshot, edits by id, timeline/rewind, wheel rule. Later: stroke animation, selection chips, show_board, Markdown cards on canvas</span></label><label class="opt"><input type="radio" name="D2" value="b"><span class="key">b</span><span>Smaller: Notes boards + Sketch boards where the agent only adds Mermaid diagrams; everything else later</span></label><label class="opt"><input type="radio" name="D2" value="c"><span class="key">c</span><span>Everything in the recommendations above, in one go</span></label></div>
+<p class="reco"><strong>Recommendation:</strong> (a) — the smallest slice where the agent can actually sketch a UI with you and change it; the rest is polish that can follow quickly.</p>
+<div class="row"><textarea name="D2-note" rows="2" placeholder="Optional note" aria-label="D2 note"></textarea>
+<button type="button" class="use-reco" data-q="D2" >Use reco</button></div>
+<p class="state" aria-live="polite"></p>
+</article></section><section><h2>Z. Non-functional requirements</h2><article class="q" id="q-Z1" data-imp="Low">
+<header><span class="qid">Z1</span><h3>Any non-functional requirements?</h3><span class="imp imp-low">Low</span></header>
+<p class="ctx">Performance, scale, security, accessibility, compatibility, operability. Leave blank if none matter — most features genuinely have none worth stating.</p>
+
+<p class="reco"><strong>Recommendation:</strong> none unless something specific worries you. If you do have one, a number beats an adjective (&quot;a 200-element sketch stays smooth&quot; over &quot;fast&quot;).</p>
+<div class="row"><textarea name="Z1-note" rows="2" placeholder="Your answer (free text)" aria-label="Z1 note"></textarea>
+<button type="button" class="use-reco" data-q="Z1" >Use reco</button></div>
+<p class="state" aria-live="polite"></p>
+</article></section>
+</main>
+<div class="bar"><div class="in">
+<span id="progress"></span>
+<label>Show <select id="filter"><option value="all">all</option><option value="high">High and up</option><option value="open">unanswered</option></select></label>
+<button type="button" id="reset">Reset</button>
+<button type="button" class="primary" id="copy">Copy answers</button>
+<textarea id="out" readonly aria-label="Answers to copy"></textarea>
+</div></div>
+<script>
+const QS = [{"id": "A1", "importance": "Blocking", "n": 4}, {"id": "A2", "importance": "High", "n": 2}, {"id": "A3", "importance": "High", "n": 3}, {"id": "A4", "importance": "Low", "n": 2}, {"id": "B1", "importance": "High", "n": 3}, {"id": "B2", "importance": "High", "n": 3}, {"id": "B3", "importance": "High", "n": 3}, {"id": "B4", "importance": "Medium", "n": 2}, {"id": "B5", "importance": "High", "n": 3}, {"id": "C1", "importance": "High", "n": 2}, {"id": "C2", "importance": "Medium", "n": 3}, {"id": "C3", "importance": "Medium", "n": 2}, {"id": "C4", "importance": "Medium", "n": 2}, {"id": "C5", "importance": "Low", "n": 2}, {"id": "D1", "importance": "High", "n": 3}, {"id": "D2", "importance": "High", "n": 3}, {"id": "Z1", "importance": "Low", "n": 0}];
+const KEY = "grill-kaksin-design-boards-v1";
+const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+const rank = {Blocking:3, High:2, Medium:1, Low:0};
+function val(id){ const r=document.querySelector(`input[name="${id}"]:checked`); const n=document.querySelector(`textarea[name="${id}-note"]`).value.trim(); return {opt:r?r.value:"", note:n}; }
+function answerText(q){ const v=val(q.id); const reco = saved[q.id+"-reco"]; if(v.opt) return v.note? `${v.opt} — ${v.note}` : v.opt; if(v.note) return v.note; if(reco) return "reco"; return ""; }
+function save(){ for(const q of QS){ const v=val(q.id); saved[q.id]=v.opt; saved[q.id+"-note"]=v.note; } localStorage.setItem(KEY, JSON.stringify(saved)); refresh(); }
+function refresh(){ let done=0, blockOpen=[]; const f=document.getElementById("filter").value;
+ for(const q of QS){ const el=document.getElementById("q-"+q.id); const a=answerText(q); el.classList.toggle("answered", !!a);
+  el.querySelector(".state").textContent = a ? "Answer: "+a : (q.importance==="Blocking" ? "Needs your answer" : "Blank → recommendation");
+  if(a) done++; else if(q.importance==="Blocking") blockOpen.push(q.id);
+  const hide = (f==="high" && rank[q.importance]<2) || (f==="open" && !!a); el.classList.toggle("hidden", hide); }
+ document.getElementById("progress").textContent = `${done} / ${QS.length} answered` + (blockOpen.length? ` · Blocking open: ${blockOpen.join(", ")}` : ""); }
+for(const q of QS){ if(saved[q.id]){ const r=document.querySelector(`input[name="${q.id}"][value="${saved[q.id]}"]`); if(r) r.checked=true; }
+ document.querySelector(`textarea[name="${q.id}-note"]`).value = saved[q.id+"-note"]||""; }
+document.addEventListener("change", save); document.addEventListener("input", (ev)=>{ if(ev.target.matches(".q textarea")) save(); });
+document.querySelectorAll(".use-reco").forEach(b=>b.addEventListener("click",()=>{ const id=b.dataset.q; document.querySelectorAll(`input[name="${id}"]`).forEach(r=>r.checked=false); saved[id+"-reco"]=true; save(); }));
+document.addEventListener("change", (ev)=>{ if(ev.target.type==="radio") { delete saved[ev.target.name+"-reco"]; save(); } });
+document.getElementById("filter").addEventListener("change", refresh);
+document.getElementById("reset").addEventListener("click",()=>{ if(!confirm("Clear all answers?")) return; localStorage.removeItem(KEY); location.reload(); });
+document.getElementById("copy").addEventListener("click", async()=>{
+ const lines=["Grill-Me: Kaksin design boards — answers (round 1)"]; const open=[];
+ for(const q of QS){ let a=answerText(q); if(!a){ if(q.importance==="Blocking") open.push(q.id); a = q.importance==="Blocking" ? "(BLOCKING — no answer yet)" : "reco (default — not reviewed)"; } lines.push(`${q.id}: ${a}`); }
+ const text=lines.join("\n"); const out=document.getElementById("out"); out.value=text; out.classList.add("show");
+ let ok=false; try{ await navigator.clipboard.writeText(text); ok=true; }catch(e){ out.select(); try{ ok=document.execCommand("copy"); }catch(_){} }
+ document.getElementById("copy").textContent = ok ? "Copied ✓" : "Select & copy below";
+ if(open.length) alert("Still blocking: "+open.join(", ")+" — those need your own answer."); setTimeout(()=>document.getElementById("copy").textContent="Copy answers",2500); });
+refresh();
+</script></body></html>
