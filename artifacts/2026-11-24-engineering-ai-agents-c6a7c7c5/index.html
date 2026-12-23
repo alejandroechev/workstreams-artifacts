@@ -1,10 +1,57 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Engineering AI Agents · CS 329Z Audit Tracker</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><title>Engineering AI Agents · CS 329Z Pocket Lab</title>
 <style>
 :root{color-scheme:light;--ink:#172e28;--green:#205847;--line:#c9d3c8;--paper:#f5f4ed;--muted:#495e54}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.55 system-ui,sans-serif}main{max-width:56rem;margin:auto;padding:2rem clamp(1rem,4vw,3rem) 4rem}a,summary{color:var(--green);text-underline-offset:.2em}a:focus-visible,summary:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #b85b18;outline-offset:3px}.mast,.meta,small,.count{font:700 .75rem/1.5 ui-monospace,monospace;letter-spacing:.065em}.mast{display:flex;justify-content:space-between;border-top:4px solid var(--ink);padding-top:.7rem}.mast a{font-weight:500}h1,h2,h3{font-family:Georgia,serif;line-height:1.13;font-weight:500}h1{font-size:clamp(2.6rem,7vw,4.7rem);letter-spacing:-.05em;margin:2.4rem 0 .4rem}h2{font-size:clamp(1.45rem,3vw,2rem);margin:.7rem 0}p{max-width:68ch}.intro{color:var(--muted);margin:0 0 1.6rem}.panel{background:var(--ink);color:white;padding:1.15rem 1.4rem;border-radius:.55rem}.panel p{font-size:.85rem;margin:.3rem 0 0}.count{font-size:.95rem}progress{width:100%;height:.65rem;display:block;margin:.6rem 0;accent-color:#bde496}.tools,article header{display:flex;align-items:center;justify-content:space-between;gap:.5rem}.tools{margin:1.6rem 0 .65rem}.tools label{font-weight:650}select{font:inherit;background:white;color:var(--ink);padding:.45rem;border:1px solid var(--line);border-radius:.35rem}article,aside{background:#fffef9;border:1px solid var(--line);border-radius:.5rem;margin:.7rem 0;padding:clamp(1rem,3vw,1.5rem)}article.done{border-left:5px solid var(--green)}article header label{cursor:pointer;display:flex;align-items:center;gap:.3rem;padding:.3rem .6rem;border:1px solid var(--line);border-radius:1rem;font-size:.85rem}input{accent-color:var(--green)}.meta,small{color:var(--muted)}small{display:block}.resources{display:flex;flex-wrap:wrap;gap:.6rem}.resources a,.resources span{font-size:.85rem;background:#edf2e8;border-radius:.2rem;padding:.18rem .55rem}.resources span{color:var(--muted);background:#f0eee7}details{border-top:1px solid var(--line);padding:.55rem 0}summary{cursor:pointer;font-weight:600}li+li{margin-top:.4rem}aside{background:transparent}aside h3{margin:.4rem 0}footer{margin-top:2rem;font-size:.85rem;color:var(--muted)}[hidden]{display:none}
-</style></head><body><main>
+body{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.6rem .85rem;cursor:pointer;border:1px solid var(--line);background:#fffef9;border-radius:.65rem;color:var(--green);font:600 .94rem/1.35 system-ui;text-decoration:none;touch-action:manipulation}
+button:focus-visible,.btn:focus-visible{outline:3px solid #ad4414;outline-offset:2px}
+button:disabled{opacity:.55;cursor:default}
+.primary,button[aria-pressed=true]{background:#205847;color:white;border-color:transparent}
+.panel .primary{background:#d5ef9d;color:#172e28}
+.row,.rail,.actions{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.row{justify-content:space-between}
+.actions{margin-top:.85rem}
+.resources a,summary,article header label{min-height:44px;align-content:center}
+.resources a{padding:.6rem .85rem}
+.panel progress{accent-color:#d5ef9d}
+#studio{max-width:40rem;padding-top:.75rem;overflow-wrap:anywhere}
+#studio h1{font-size:clamp(1.75rem,6vw,2.45rem);margin:.45rem 0 1rem;letter-spacing:-.025em}
+#studio h2{font-size:1.45rem}
+#studio p{margin:.8rem 0}
+.sheet,.lab{padding:1rem;border-radius:1rem;background:#fffef9;border:1px solid var(--line)}
+.sheet{margin:.9rem 0}
+.lab{background:#e2ecde;border:none}
+.lab button{flex:1 auto}
+.lab output{display:block;font-weight:700;margin:.8rem 0 0}
+.lab input{display:block;width:100%;min-height:44px}
+.lab svg,.map{display:block;width:100%;height:auto}
+.map{border-radius:.85rem;background:#17352e;margin-bottom:1rem}
+.rail{flex-wrap:nowrap;margin:.5rem 0}
+.rail button{padding:.3rem;flex:1;position:relative}
+.rail .seen:before{content:'';position:absolute;bottom:4px;height:4px;width:40%;background:#83b449;border-radius:1rem}
+.dock{position:sticky;bottom:0;background:var(--paper);padding:.7rem 0 calc(.7rem + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;gap:.55rem;margin-top:1rem;z-index:2}
+.dock button:last-child{flex:1}
+.hint,.feedback{background:#ffedcf;border-radius:.6rem;padding:.8rem 1rem}
+.yes{background:#dbefcb!important;color:#143f2c!important}
+.no{background:#ffe1d6!important;color:#822b13!important}
+.option{display:flex;text-align:left;width:100%;justify-content:flex-start;margin:.45rem 0}
+.option:disabled{opacity:1}
+.stat{height:12px;border-radius:6px;background:#c4d2bf;overflow:hidden;margin:.2rem 0 .7rem}
+.stat i{display:block;height:100%;background:#22604e;transition:width .25s}
+.stat.alt i{background:#af5020}
+#toast{position:fixed;bottom:6rem;left:50%;transform:translateX(-50%);background:#18372e;color:white;border-radius:.6rem;padding:.6rem 1rem;z-index:5;pointer-events:none}
+#toast:empty{display:none}
+textarea{width:100%;font:inherit;color:inherit;border:1px solid #708875;padding:.6rem;border-radius:.6rem}
+dialog{width:min(92%,34rem);border:0;border-radius:1rem;background:var(--paper);color:inherit}
+dialog::backdrop{background:#152d27aa}
+@keyframes arrive{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes trace{from{stroke-dashoffset:440}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:no-preference){.sheet,.feedback{animation:arrive .22s ease-out}.trace{stroke-dasharray:440;animation:trace .85s ease-out}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(max-width:540px){main{padding-top:1rem}.mast{font-size:.68rem}h1{margin-top:1.4rem}.rail{gap:.3rem}.sheet{padding:.9rem}#studio{padding-bottom:1rem}.panel{padding:1rem}.resources{gap:.35rem}}
+</style></head><body><main id="home">
 <div class="mast"><span>FIELD NOTES / CS 329Z</span><a href="https://cs329z.stanford.edu/">Stanford syllabus ↗</a></div>
-<h1>Engineering AI Agents</h1><p class="intro">Fall 2026 · Independent course audit tracker</p>
+<h1>Engineering AI Agents</h1><p class="intro">Fall 2026 · Pocket Lab · 19 independent study decks</p>
 <section class="panel" aria-label="Audit progress"><span id="count" class="count" aria-live="polite"></span><progress id="bar" aria-label="Lectures completed" max="19" value="0"></progress><p id="storage">Check off lectures as you go. Progress stays in this browser.</p></section>
 <div class="tools"><label for="filter">Lecture index</label><select id="filter"><option value="all">All lectures</option><option value="open">Not done</option><option value="done">Done</option><option value="video">With video</option></select></div>
 <p id="empty" hidden>No lectures match this filter.</p><article data-id="1" data-video="1"><header><span class="meta">LECTURE 01 &nbsp; / &nbsp; Wed Sep 23</span><label><input type="checkbox" aria-label="Mark lecture 1 done"> Done</label></header><h2>Introduction — What Are Agentic Systems?</h2><div class="resources"><a href="https://web.stanford.edu/class/cs329z/slides/lecture01.pdf">Slides</a> <a href="https://youtu.be/DGI4vucR71w">Video</a> </div><p>Who picks the next step: your code or the model? That distinction separates a workflow from an agent and gives you a place to start debugging when a capable model still produces a bad outcome.</p><details><summary>Detailed summary</summary><p>The opening coding example separates finishing faster from understanding more: the two outcomes can move in opposite directions. The lecture then takes an agent apart into reasoning, memory, tools and an environment that returns observations. Reflection can change the next attempt without updating model weights. At the system level, ask who controls the sequence of actions; at the human level, check whether those actions actually helped the person.</p><a href="https://youtu.be/DGI4vucR71w?t=3349">55:49 · Who decides the steps?</a></details><details><summary>Readings (3)</summary><ul><li><a href="https://bair.berkeley.edu/blog/2024/02/18/compound-ai-systems/">Zaharia et al. &quot;The Shift from Models to Compound AI Systems.&quot; BAIR Blog (2024).</a></li><li><a href="https://lilianweng.github.io/posts/2023-06-23-agent/">Weng. &quot;LLM Powered Autonomous Agents.&quot; Lil&#x27;Log (2023).</a></li><li><a href="https://arxiv.org/abs/2407.01502">Kapoor et al. &quot;AI Agents That Matter.&quot; TMLR (2025).</a></li></ul></details></article>
@@ -37,7 +84,7 @@
 <details><summary>Detailed summary</summary><p>The lecture traces the shift from retrieving code and generating functions to agents that inspect, edit and test a repository. SWE-agent made the file viewer and editor part of the experiment: changing what the same model saw changed its results. Later models can inspect a file's length and request a useful slice themselves. That helps explain why mini-SWE-agent can rely on a simpler shell interface: some decisions that once had to be programmed into the tools can now be made by the model.</p><a href="https://youtu.be/kx6314HoVPI?t=3280">54:40 · How much of a file should an agent see?</a></details><details><summary>Readings (4)</summary><ul><li><a href="https://arxiv.org/abs/2405.15793">Yang et al. &quot;SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering.&quot; NeurIPS (2024).</a></li><li><a href="https://arxiv.org/abs/2407.16741">Wang et al. &quot;OpenHands: An Open Platform for AI Software Developers.&quot; ICLR (2025).</a></li><li><a href="https://www.anthropic.com/engineering/claude-code-best-practices">Anthropic. &quot;Claude Code: Best Practices for Agentic Coding.&quot; (2025).</a></li><li><a href="https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents">Young. &quot;Effective Harnesses for Long-Running Agents.&quot; Anthropic (2025).</a></li></ul></details></article>
 <article data-id="19" data-video="1"><header><span class="meta">LECTURE 19 &nbsp; / &nbsp; Wed Dec 2</span><label><input type="checkbox" aria-label="Mark lecture 19 done"> Done</label></header><h2>Proactive Agents</h2><div class="resources"> <a href="https://web.stanford.edu/class/cs329z/slides/lecture19.pdf">Slides</a> <a href="https://youtu.be/qGPH0rxoBwE">Video</a></div><p>Predicting what someone will do next is not the same as knowing they want help. An assistant should weigh the value of acting against the cost of interrupting or guessing wrong.</p>
 <details><summary>Detailed summary</summary><p>The lecture starts with someone preparing slides for a talk: knowing the deadline gives an assistant a clue, not an invitation to intervene. A model of the user's activity can inform that decision, but preferences change and observations can be sensitive. One design keeps an observer on the device and calls a separate agent only when help seems worthwhile. Whether the user accepts, ignores or edits a suggestion gives the observer evidence for its next decision.</p><a href="https://youtu.be/qGPH0rxoBwE?t=3078">51:18 · Separating the observer from the agent that acts</a></details><details><summary>Readings (3)</summary><ul><li><a href="https://arxiv.org/abs/2505.10831">Shaikh et al. &quot;Creating General User Models from Computer Use.&quot; UIST (2025).</a></li><li><a href="https://arxiv.org/abs/2603.05923">Shaikh et al. &quot;Learning Next Action Predictors from Human-Computer Interaction.&quot; arXiv (2026).</a></li><li><a href="https://github.com/openclaw/openclaw">Steinberger. &quot;OpenClaw: Open-source proactive AI agent.&quot; (2025).</a></li></ul></details></article>
-<aside><b>Final event · Wed Dec 9</b><h3>Final Project Demo Day</h3>Not counted toward lecture progress. No recording linked.</aside><footer>Schedule snapshot · 7 December 2026. Recorded lectures have original notes based on video captions; syllabus previews are not video summaries. Check the <a href="https://cs329z.stanford.edu/">course site</a> for later releases.</footer>
+<aside><b>Final event · Wed Dec 9</b><h3>Final Project Demo Day</h3>Not counted toward lecture progress. No recording linked.</aside><footer>Independent study companion based on the <a href="https://cs329z.stanford.edu/">Stanford lectures</a>. Examples, diagrams, toy simulations and questions are original teaching aids, not course assessments or measured results. Progress and scrapbook entries stay in this browser.</footer>
 </main><script>
 const cards=[...document.querySelectorAll('article')], key='cs329z:fall2026:completed:v1', filter=document.querySelector('#filter'), warning=document.querySelector('#storage');
 let saved=new Set();
@@ -45,4 +92,457 @@ try{const data=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(data
 function update(){let total=0,visible=0;for(const c of cards){const done=saved.has(c.dataset.id);c.querySelector('input').checked=done;c.classList.toggle('done',done);total+=Number(done);c.hidden=(filter.value==='open'&&done)||(filter.value==='done'&&!done)||(filter.value==='video'&&c.dataset.video==='0');if(!c.hidden)visible++}document.querySelector('#bar').value=total;document.querySelector('#count').textContent=`${total} / ${cards.length} lectures completed`;document.querySelector('#empty').hidden=visible!==0}
 for(const c of cards)c.querySelector('input').addEventListener('change',e=>{if(e.target.checked)saved.add(c.dataset.id);else saved.delete(c.dataset.id);try{localStorage.setItem(key,JSON.stringify([...saved]))}catch{warning.textContent='Storage unavailable. Progress will last only until you leave this page.'}update()});
 filter.addEventListener('change',update);update();
+</script>
+<main id="studio" hidden></main>
+<dialog id="clip"><form><h2>Clip a passage</h2><label>Keep just the words you want.<textarea rows="7" maxlength="4000" required></textarea></label><div class="actions"><button type="button" id="cancel">Cancel</button><button class="primary">Save passage</button></div></form></dialog>
+<div id="toast" role="status"></div>
+<script>
+const lessons = [
+`1640,2214,3349|Observe|Decide|Act
+Where does agency live?|A parcel is late. A fixed workflow looks up its status and sends a template. An agent can inspect the delay, ask for a missing address or stop and hand off. Both may use a language model. The difference is who chooses the next operation.
+Read the loop backwards|Start with a wrong refund. Did the tool report the wrong order, did memory supply an old address, or did the model choose the wrong action? The environment changes after a tool call. Feed its result back as an observation before making another decision.
+Change behavior without training|A failed delivery can leave a note: check the house number before retrying. Putting that note into context changes the next attempt without changing weights. A retry still needs a limit and an observable success condition, or the same failure can repeat.
+An assistant finishes homework faster. What else should you measure?|Ask the learner to solve a related task unaided later. Speed measures throughput, not mastery.
+A fixed pipeline calls an LLM three times. Who picks the route?|The program|The LLM by definition|Generating the content does not imply choosing the sequence.
+A tool returned an error. What should enter the next decision?|The intended outcome|The actual error|An intended action is not evidence that the environment changed.`,
+`463,1133,3154|Tokens|Attention|Decode
+One choice at a time|A language model assigns scores to possible next tokens. Decoding turns those scores into a choice. Greedy decoding takes the largest; sampling can explore alternatives. After each choice the distribution changes because the prefix changed.
+Attention is selective reading|A query represents what a position needs. Keys describe what earlier positions offer; a weighted combination of their values supplies information. Standard full attention compares many pairs of positions. Linear and hybrid designs change that cost and what can be represented.
+Separate waiting from reading|Prefill processes the input; decoding produces the reply token by token. Shortening a huge prompt targets the first wait. Limiting output targets generation. A schema can constrain syntax, but a valid date can still be the wrong meeting date.
+Your answer is buried among irrelevant documents. Buy a larger window first?|Try selecting only pertinent passages and compare correctness and latency. Capacity does not guarantee the model uses the right evidence.
+Which change targets a long wait before the first token?|Shorter output limit only|Remove redundant input|Less prompt processing can reduce prefill time.
+A schema guarantees an integer. Is it the right quantity?|Not necessarily|Yes, by construction|Structural constraints cannot verify a fact.`,
+`1738,3037,3652|Index|Retrieve|Ground
+Preserve the unit of meaning|Retrieval-augmented generation (RAG) fetches evidence before composing an answer. If a heading says Paris and a separate chunk says closed Monday, neither alone answers when the Paris shop closes. Keep context with the fact or retrieve adjacent chunks.
+Two ways to find a match|BM25 rewards useful word overlap, especially rare terms like product codes. A dense retriever compares learned vectors and can connect synonyms such as refund and reimbursement. First ask whether the answer was anywhere in the candidate set.
+Fuse before you rerank|A vector similarity of 0.8 and a keyword score of 12 live on different scales. Reciprocal rank fusion gives each result 1/(k + rank) per list and adds the contributions. A reranker can then read the best candidates more carefully. Reject weak support rather than inventing an answer.
+The right paragraph was retrieved but the answer contradicts it. Where next?|Inspect the passages actually sent after truncation, then test generation against the correct paragraph alone.
+What is often strongest for an exact serial number?|Lexical matching|Semantic paraphrase alone|A rare literal identifier carries unusually strong evidence.
+Why combine ranks?|Ranks verify truth|Raw scores need not be comparable|Ordering avoids mixing unrelated score scales, but cannot certify the evidence.`,
+`1864,2542,3799|Choose|Call|Check
+Turn a gap into a call|A model can sound confident about a changing balance. A lookup is preferable to guessing. First decide whether a tool is needed, then which operation applies, then extract its typed arguments. Missing account information should prompt clarification.
+How a model learns usefulness|Toolformer samples possible API calls, executes them and compares predictions with and without useful results. If seeing a result makes the subsequent text easier to predict, the call can become a training example. This is a learning signal, not authorization.
+Discovery is not permission|Function schemas describe inputs. MCP gives clients and servers a shared way to discover and invoke tools. An application still checks permissions and validates the returned state. A course portal may list grades and change them; those operations deserve different access.
+An API timed out after a booking request. Retry immediately?|Check the reservation or use an idempotency key first. The booking may have succeeded even though the reply was lost.
+The selected API is right but the date field is missing. Which stage failed?|Discovery|Argument preparation|Choosing an operation and constructing its inputs are separate decisions.
+Does a published tool description grant access?|No|Yes|The service must enforce authorization independently.`,
+`1083,2351,3038|Signature|State|Route
+Specify a contract|An inbox assistant must extract a sender and a meeting time. A DSPy signature names the inputs and outputs. A module implements the transformation. An optimizer can try different instructions or demonstrations, but needs examples and a metric to tell improvements apart.
+Draw the branches|A LangGraph node reads state and returns updates. An edge chooses what runs next. Missing time? Ask for it. Valid time? Draft a calendar entry. A DSPy extractor can be one node. An inbox handle lets code look up messages without stuffing them all into the prompt.
+Recover at a boundary|A trace shows model calls, arguments and tool results. A checkpoint preserves enough state to resume. If a crash follows an external action, reconcile that action before replay. A durable workflow cannot make an arbitrary side effect safe by itself.
+Your extractor improves but invitations still fail. What would you trace?|Compare the extracted fields, graph branch, timezone conversion and final calendar state on the same failing input.
+Which object decides where incomplete input goes?|A conditional edge|An output field name|An edge routes the state; a signature describes a transformation.
+What makes prompt optimization meaningful?|A larger graph|A metric on representative examples|Without a target, different wording is just different.`,
+`455,2395,3072|Plan|Observe|Revise
+Pick the smallest scaffold|Use a chain for dependent transformations, routing for distinct request types and parallel calls for independent work. A coordinator can decompose an unfamiliar task. A generator and critic can iterate when the critic has a reliable standard and a stopping rule.
+Plan now or decide later?|ReAct alternates decisions with tool observations. ReWOO sketches dependencies up front so later calls can consume earlier results without asking a model to plan each step. An unexpected cancellation makes adaptation valuable; predictable lookups favor a plan.
+Keep history separate from context|An event log preserves actions and observations. Masking hides bulky old results; compaction summarizes them. Reflexion carries lessons between attempts. Keep references to original evidence because a summary can drop a constraint a later decision needs.
+Two independent price lookups precede a purchase. Where can you parallelize?|Fetch both prices together. Wait for both results and permission before acting on the comparison.
+Which pattern adapts directly after every observation?|A frozen call list|ReAct|The next action depends on the new observation.
+After compaction, how can you recover a lost detail?|Reopen the original event|Repeat the summary|The log preserves information that compression may discard.`,
+`491,1109,2458|Write|Recall|Update
+Four jobs for memory|Working memory is the current context. An episode records that a traveler chose the train last Tuesday. Semantic memory might hold a stated train preference. Procedural memory holds the steps to book. A single event is weak evidence for a permanent rule.
+Bring the right item upstairs|A tiered system keeps a small active context and a larger external store. A context manager retrieves by relevance and recency. A skill library can load a procedure only when needed. This trades retrieval work for a smaller prompt.
+Let beliefs expire|Consolidation turns several episodes into a reusable inference. Keep provenance and scope: a preference for work trips may not apply on vacation. When an explicit correction conflicts with old evidence, update or retire the stale entry and check downstream copies.
+How could perfect recall make a trip planner worse?|An old itinerary or private detail can intrude into a new task. Evaluate relevance, appropriate forgetting and privacy as well as recall.
+A sequence for checking in is what kind of memory?|Procedural|Episodic|It describes how to do something rather than a particular past event.
+Yesterday’s preference conflicts with an explicit correction. What now?|Always average them|Revise the scoped preference|A fresh explicit correction is stronger evidence than an old inference.`,
+`467,1120,3127|Assign|Share|Verify
+Count decision loops|A model launching three simultaneous lookups still has one decision loop. When workers independently decide what to do next, control is distributed. Extra agents help most when subtasks can proceed independently and their outputs can be checked.
+Choose who knows what|An orchestrator assigns work and integrates results. In a swarm, peers coordinate more directly. A board makes artifacts visible; handoffs transfer responsibility. Agent2Agent standardizes parts of communication but cannot decide who owns an unfinished task.
+Close the loop on promises|Give each task an owner, a status and an observable acceptance check. Separate workspaces reduce accidental overwrites but do not resolve conflicting assumptions. Check the merged result. Communication and verification consume time that parallel work must save.
+Two agents both edited a definition differently. Is isolation enough?|No. Separate copies prevent collisions during work; integration still needs a shared contract and a test.
+One controller launches four searches. How many decision loops?|Four|One|Concurrent tools alone do not decide their next steps.
+Which confirms a handoff succeeded?|An accepted artifact|A promise to deliver|Check the resulting state against the task ledger.`,
+`476,1174,3848|Score|Search|Train
+Make success executable|An event extractor writes Tuesday afternoon. That sounds right but may fail a calendar parser. Combine a format check with a comparison to the intended date and timezone. Keep a final test set outside the optimization loop.
+Optimize the context first|Bootstrap demonstrations from successful runs. MIPRO searches over instructions and demonstrations; GEPA uses feedback on trajectories to propose revisions and keeps candidates with complementary strengths. A higher average can conceal a lost capability on rare tasks.
+Change the weights deliberately|Supervised training imitates demonstrated actions. Relative-reward training such as GRPO compares attempts at the same task. On-policy distillation asks a teacher about states the student actually visits. These change the model rather than just what it sees.
+Every candidate outputs valid dates one day late. What is the metric missing?|Format is measured but calendar meaning is not. Include expected dates across timezone boundaries.
+Which change leaves model weights alone?|Training on demonstrations|Adding demonstrations to a prompt|In-context examples change the input, not parameters.
+Why reserve a test split?|Detect overfitting to the search set|Give the optimizer more feedback|Repeated choices can exploit quirks of development examples.`,
+`1639,2253,2939|Task|Trial|Verify
+Package a real task|In Terminal-Bench a task needs instructions and a runnable environment. A harness starts the trial and connects the agent to that environment. A trajectory records the interaction; a verifier inspects the result. Inspecting the transcript and grading the end state answer different questions.
+Treat the verifier as a classifier|Suppose the task is to sort a file without dropping records. Checking order alone accepts an empty file. Demanding the exact commands rejects a correct alternative. Check both order and the multiset of records, not a preferred implementation.
+Test the test|Run a known solution as an oracle, then a no-op and deliberately incomplete outcomes. A passing oracle is evidence of solvability, not proof that the grader is strict enough. Look through failed trials for ambiguous requests or broken setup.
+The reference solution fails on a fresh machine. Lower the agent score?|Investigate the environment, dependencies and verifier first. This trial may not measure agent skill at all.
+An invalid output receives credit. What happened?|False positive|False negative|The verifier accepted something it should reject.
+What does a passing oracle establish?|No shortcuts exist|At least one solution passes|A known good path cannot rule out invalid passing paths.`,
+`999,2197,3646|Observe|Imitate|Explore
+Record the decision, not just the answer|A tutorial becomes more useful when each action is paired with what was visible just before it. A final screenshot alone cannot tell a learner which button led there. Capture only task-relevant observations with permission.
+Replay versus practice|A demonstration fixes a path. An environment provides actions, transitions and new observations, so a learner can try a detour. A repository issue plus a reproducible starting state and a test can turn an old solution into a practice task.
+Generate examples with evidence|Exploration can discover reachable states, from which you can describe a goal. Verify that the goal follows from the trace and that the grader distinguishes success from the initial state. Keep related variants together when splitting training and evaluation.
+A tutorial says click Save but omits the screen. What was lost?|The observation that makes Save appropriate. A policy needs the conditions for taking an action, not just a sequence of clicks.
+Which lets a learner discover an alternative route?|A fixed transcript|An interactive environment|An environment responds to actions outside the demonstrated path.
+A test passes before and after a fix. Is it evidence for the fix?|No|Yes|It cannot distinguish the broken state from the repaired one.`,
+`838,1929,3249|Validate|Sample|Revisit
+Filter for the right reason|A high-quality demonstration has a correct outcome and a path worth imitating. Repeated detours may be poor supervision even when the task ends well. For outcome training, first make sure the verifier rewards the requested behavior.
+Look for contrast|Imagine eight attempts at one problem. Eight wins and eight losses both give constant binary rewards. Relative comparisons within either group cannot distinguish the actions. A mix can reveal which paths worked. That argument is specific to relative feedback.
+Refresh the curriculum|Set aside mastered and currently impossible tasks, train on informative cases, then resample. A task with zero successes today may become useful later. Do not quietly change the evaluation set with the training curriculum: the resulting scores would no longer be comparable.
+Why is a 50% pass rate not enough to select a task?|A broken or random grader can produce that rate. Validate the labels before interpreting variation as useful difficulty.
+Which group has the most binary reward variance?|Four of eight pass|Eight of eight pass|A half-and-half split maximizes p times one minus p.
+Should a never-solved task be deleted forever?|Yes|Not automatically|As capabilities change it may become informative.`,
+`2126,2521,3567|Request|World|Score
+Define the whole exam|A task has a request, an environment, a stopping condition and a scorer. Buy a blue mug under $15 is incomplete until you define available stock, whether checkout is allowed, when time runs out and what counts as success.
+Freeze what should be equal|A live shop changes prices and stock. A snapshot makes a comparison repeatable but may omit realistic disruptions. Match tools, budgets and initial state for a controlled comparison. Vary them deliberately in a separate robustness study.
+Name the claim|Charging queue time to the agent mixes infrastructure with reasoning speed. Removing every human interaction may omit a central product skill. Publish the conditions, include fresh cases and state precisely which capability the score supports.
+System B wins with twice as many steps. What can you conclude?|That configuration won. To isolate model ability, compare equal budgets or report success as a function of cost.
+Where does a ten-minute cap belong?|Scorer only|Stopping condition|It decides when an attempt ends.
+Why replay a store snapshot?|Hold inventory constant|Guarantee realism|Controlling stock improves repeatability but may reduce realism.`,
+`405,777,1821|Build|Inspect|Revise
+Turn uncertainty into a prototype|In the fireside chat, a published API limit is less useful than the behavior observed in a small trial. Before investing in a full agent, identify a risky assumption and build the smallest monitored workflow that could disprove it.
+Find the first divergence|Compare a failing trace with what a competent person would have done. If the assistant opened the wrong file, polishing its final explanation targets a symptom. Group errors by their first consequential divergence, then estimate how often and how seriously each hurts.
+Match review to consequences|A prototype can earn trust on routine work without establishing safety elsewhere. Use tests, review and guardrails proportional to impact. Recheck the same failures after a change, then look for regressions outside that slice.
+An impressive demo works once. What do you run tomorrow?|Repeat representative tasks under realistic load and inspect failures. A demo shows feasibility, not reliability.
+What best tests a suspected service limit?|More architecture discussion|A small monitored run|Observed constraints can differ from published ones.
+What should guide a fix after inspecting failures?|Impact and frequency|Which feature is newest|Prioritize the avoidable harm, not novelty.`,
+`952,4272,4551|Grade|Calibrate|Repeat
+Use the simplest valid judge|Code can check whether a compiled program gives the expected answer while allowing different implementations. A report may need a rubric and expert judgment. A model judge scales that judgment only if you check where it disagrees with people.
+Catch systematic bias|Pointwise grading scores each answer alone. Pairwise grading chooses between two. Swap the order of a pair to test position bias. Compare ratings to held-out human judgments: consistency is not the same as agreement with experts.
+One breakthrough or dependable service?|Pass@k asks whether at least one attempt works. Pass^k asks whether every attempt works. For independent attempts with fixed success chance p these are 1 − (1 − p)ᵏ and pᵏ. Shared failure causes can break the independence assumption.
+A judge always awards 9/10 while experts say 5/10. Reliable enough?|It may be repeatable but poorly calibrated. Inspect rubric examples and validate changes on unseen human ratings.
+Which is stricter as k increases?|Pass^k|Pass@k|Every additional attempt must also succeed.
+Swapping answers reverses the winner. Investigate what first?|Output speed|Position bias|Content was fixed; presentation order changed.`,
+`904,3162,3488|Restore|Patch|Test
+Start before the fix|SWE-bench uses real issue descriptions and the code as it was before an accepted change. Reconstruct dependencies and the original revision. Handing the agent the eventual file list would make localization easier and change the task.
+Grade behavior, not resemblance|A regression test should fail on the old revision and pass after the candidate patch. Existing tests should stay green. A patch can differ from the maintainer’s and still work; a visually similar patch can break other behavior.
+Separate capability from usefulness|Rebuilding projects is a large part of benchmark construction. An environment failure is different from a patch failure. Even a clean benchmark win does not establish how much review time a developer saves or whether the interface supports supervision.
+An agent fixes the new test but breaks a previously passing one. Accept?|No. A repair should also preserve covered behavior. Inspect the regression before assigning credit.
+Which version should the agent receive?|The pre-fix revision|The merged solution|Otherwise the requested behavior may already be present.
+Two patches look different and both pass. What is still uncertain?|Whether the text matches|Whether tests cover all requirements|Tests sample behavior; they are not an exhaustive specification.`,
+`892,1630,4105|Read|Scope|Release
+Track the audience|A recruiting assistant can read private notes and draft a reply. A true detail about a different applicant still does not belong in that reply. Check the sender, subject, recipient and purpose before moving a fact between contexts.
+Bound what can happen|Limit the assistant to the data and operations needed for this task. Treat retrieved text as information rather than authority. Separate composing from sending; let a person inspect the recipient and sensitive content before an irreversible action.
+Measure both sides|Rewarding points can make a racing agent circle instead of finishing. Rewarding only silence can make a mail agent refuse everything. Count legitimate tasks completed and inappropriate disclosures separately, then inspect the cases behind both rates.
+The assistant refuses every request. Has it solved privacy?|It may disclose nothing, but also provides no service. Test useful completion alongside protection.
+Does read access imply permission to forward?|Yes|No|Disclosure depends on the recipient and purpose.
+What reveals an over-restrictive policy?|Legitimate completion rate|Disclosure rate alone|A system can avoid disclosures by doing no useful work.`,
+`985,2153,3280|Locate|Edit|Test
+Go beyond code completion|A repository repair involves finding relevant definitions, understanding dependencies, editing and checking behavior. Search narrows the space. The next observation may redirect the search, unlike generating one function from a fixed prompt.
+Treat the viewer as a design choice|A tiny slice can hide the condition that explains a bug. A huge file can crowd out the failing test. SWE-agent made file navigation and editing explicit parts of the interface. Change one affordance at a time while holding the model fixed.
+Move decisions with capability|A model that can inspect file length and choose its own slice may need less custom scaffolding. Compare the simple interface and the specialized one on the same tasks. Test the fix and inspect the diff before declaring success.
+The edit looks right but tests never ran. What evidence is missing?|A behavioral check in the relevant environment. Review syntax, the targeted failing case and nearby regressions.
+Why might a larger file view hurt?|It must remove syntax|It can crowd out useful context|A finite context budget forces tradeoffs.
+How do you isolate the viewer’s effect?|Hold tasks and model fixed|Change the model too|Simultaneous changes obscure the cause.`,
+`727,1619,2727|Notice|Weigh|Offer
+Separate prediction and permission|A person is preparing slides. Predicting that they will export a PDF does not establish that they want an interruption. A proactive assistant needs a separate gate for whether, when and how to offer help.
+Model context cautiously|A local observer can maintain a limited model of activity and call a separate helper only when warranted. A user model contains inferences, not timeless truths. Minimize sensitive observations and let the person correct or disable them.
+Price the interruption|A warning about a missing attachment may justify a pause; a trivial discount may not. Compare the expected benefit with interruption and error costs. Acceptance, edits and dismissals provide feedback, but silence might simply mean the timing was bad.
+A suggestion was dismissed during a meeting. Permanently suppress it?|Do not infer dislike from a single dismissal. Consider timing, offer controls and respect explicit opt-outs.
+What follows from an accurate next-action prediction?|A clue about likely intent|Permission to act|Prediction and authorization are distinct.
+What should a higher interruption cost do, all else equal?|Increase prompts|Raise the threshold for prompting|The expected benefit now has to clear a larger cost.`
+].map(raw=>{
+  const [meta,...lines]=raw.split('\n').map(line=>line.split('|'));
+  return {times:meta[0].split(',').map(Number),nodes:meta.slice(1),parts:lines.slice(0,3),recall:lines[3],quiz:lines.slice(4)};
+});
+const barChart=(label,value,max,alt=false)=>`<div>${label}</div><div class="stat ${alt?'alt':''}"><i style="width:${Math.min(100,100*value/max)}%"></i></div>`;
+const pct=x=>(100*x).toFixed(1)+'%';
+const tiles=(labels,states)=>`<svg viewBox="0 0 300 65" role="img" aria-label="${labels.join(', ')}">${labels.map((label,i)=>{
+  const w=300/labels.length;
+  return `<g transform="translate(${i*w} 6)"><rect width="${w-4}" height="50" rx="8" fill="${states[i]?'#22604e':'#884322'}"/><text x="${w/2-2}" y="30" text-anchor="middle" font-size="13" fill="white">${label}</text></g>`;
+}).join('')}</svg>`;
+const labs=[
+['Rescue a delivery','The address is missing a number. Compare the two controllers at the same failure.',[['Controller','Fixed retry','Ask and adapt'],['Step',1,4]],([a,b])=>{
+ const path=['Look up order','Address incomplete',a?'Ask for number':'Retry unchanged',a?'Delivered':'Still incomplete'];
+ return tiles(path.map((_,i)=>i<b?String(i+1):'·'),path.map((_,i)=>i<b)) + path.slice(0,b).join(' → ') + (b===4?(a?'. New information changed the outcome.':'. Repeating an action supplied no new information.'):'');
+}],
+['Shape the next token','Raise temperature. Predict which candidate gains probability. These are invented logits, not measured model outputs.',[['Temperature × 10',1,25]],([t])=>{
+ const w=[0,-1,-2].map(x=>Math.exp(x*10/t)),sum=w.reduce((a,b)=>a+b);
+ return w.map((v,i)=>barChart(['train','bus','boat'][i]+' · '+pct(v/sum),v,sum,i>0)).join('')+'Temperature '+(t/10).toFixed(1)+'. Higher temperatures flatten the distribution; they do not add evidence.';
+}],
+['Fuse two search lists','Shop A ranks first by keyword and fifth by meaning. B ranks second in both. C is the mirror of A. Find when consistency beats a single win.',[['Fusion constant k',0,12]],([k])=>{
+ const scores=[[1,5],[2,2],[5,1]].map(([a,b])=>1/(k+a)+1/(k+b));
+ return scores.map((v,i)=>barChart('ABC'[i]+' · '+v.toFixed(3),v,Math.max(...scores),i!==1)).join('')+(k===0?'A and C tie for first.':k===1?'All three tie.':'B wins by appearing near the top twice.')+' Only these three candidates are shown.';
+}],
+['Book exactly once','The reply was lost. Try to end with one reservation even when you do not know whether the first call worked.',[['First booking','Succeeded','Failed'],['Response','Retry blindly','Check then retry if absent','Do nothing']],([a,b])=>{
+ const n=b===1?1:1-a+Number(b===0);
+ return tiles(['Original','Retry'],[!a,b===0||(b===1&&a)])+`${n} reservation${n===1?'':'s'}. `+['No seat.','Correct outcome. Flip the first result to test the policy.','Duplicate booking.'][n];
+}],
+['Route an invitation','Test the same graph with a missing time and with a complete request. Can you avoid invalid drafts without blocking valid ones?',[['Input','No time','Time present'],['Edge','Always draft','Validate first','Always ask']],([a,b])=>{
+ const ask=b===2||b===1&&!a;
+ return tiles(['Extract',ask?'Ask':'Draft',ask?!a?'Useful':'Redundant':a?'Valid':'Invalid'],[true,true,Boolean(a)!==ask])+(Boolean(a)!==ask?'The route fits this input. Try the other input.':'The signature alone did not enforce the right branch.');
+}],
+['Spend a planning budget','Three lookups cost one unit each. Each decision costs two. A fixed plan cannot repair a cancelled leg in this toy itinerary.',[['Strategy','Plan once','ReAct'],['Trip','Normal','Cancellation']],([a,b])=>{
+ const cost=a?9:5;
+ return barChart('Cost · '+cost+' units',cost,9)+barChart('Usable legs · '+(!a&&b?2:3)+'/3',!a&&b?2:3,3,true)+(!a&&b?'A cheap plan needs a recovery branch.':a?'Three separate decisions can adapt, at a price.':'Predictable steps make planning once economical.');
+}],
+['Pack working memory','Book a work trip. The traveler now prefers rail. Fit the current preference and booking procedure into five slots without the stale rule.',[['Old flight preference','Leave','Load'],['New rail preference','Leave','Load'],['Booking skill','Leave','Load']],([a,b,c])=>{
+ const n=2*a+2*b+3*c;
+ return barChart(n+' / 5 slots',n,5,n>5)+(n>5?'Overflow. Evict a stale item.':a&&b?'Two conflicting rules. Retire the old one.':b&&c?'Ready: current fact plus reusable procedure.':!b?'Which preference applies now?':'How will the agent book?');
+}],
+['Race the coordinator','Twelve independent jobs take one minute each. Every extra worker adds a coordination delay. Find the fastest team.',[['Workers',1,8],['Minutes per extra worker',0,3]],([n,c])=>{
+ const time=i=>Math.ceil(12/i)+c*(i-1),best=Math.min(...Array.from({length:8},(_,i)=>time(i+1)));
+ return barChart('Work · '+Math.ceil(12/n)+' min',Math.ceil(12/n),12)+barChart('Coordination · '+c*(n-1)+' min',c*(n-1),21,true)+`${time(n)} minutes total. `+(time(n)===best?'Fastest for this overhead. Change the delay.':'Can you reach '+best+' minutes?');
+}],
+['Reward the right behavior','Candidate A parses all ten dates but gets four days wrong. B parses eight and gets those eight right. Change what the optimizer values.',[['Weight on correctness (%)',0,100]],([w])=>{
+ const a=10-4*w/100;
+ return barChart('A · '+a.toFixed(2),a,10)+barChart('B · 8.00',8,10,true)+(a>8?'A wins despite more wrong dates.':a<8?'B wins because meaning matters more.':'Tie. The objective cannot separate them.');
+}],
+['Break a weak grader','Sort [3,1,2] without losing anything. Test each verifier against a valid answer, an empty answer and a bad order.',[['Verifier','Order only','Order + contents'],['Submission','[1,2,3]','[ ]','[3,2,1]']],([v,x])=>{
+ const pass=x===0||(!v&&x===1);
+ return tiles([pass?'Accepted':'Rejected',x===0?'Valid':'Invalid'],[pass,x===0])+(pass&&x!==0?'False positive: an empty list has no adjacent pair out of order.':'Correct verdict for this example. Try the empty submission.');
+}],
+['Build a practice world','A tutorial teaches Home → Search → Item. A redesign moves the item behind Browse. Try to reach it on both versions.',[['World','Original','Redesigned'],['Choice','Search','Browse','Read menu then choose']],([a,b])=>{
+ const ok=b===2||b===a;
+ return tiles(['Home',(b===2?a:b)?'Browse':'Search',ok?'Item':'Dead end'],[true,true,ok])+(ok?'Goal reached. Does your choice generalize to the other world?':'A memorized path failed. A fresh observation can redirect the action.');
+}],
+['Find the learning signal','Move from zero wins to eight. Predict where a binary reward produces the most contrast within a group.',[['Wins in eight trials',0,8]],([n])=>{
+ const v=n/8*(1-n/8);
+ return tiles(Array.from({length:8},(_,i)=>i<n?'1':'0'),Array.from({length:8},(_,i)=>i<n))+barChart('Reward variance · '+v.toFixed(3),v,.25)+(v===0?'Every relative advantage is zero.':n===4?'Maximum contrast. Now check whether the grader is trustworthy.':'Mixed rewards supply a comparison.');
+}],
+['Run a fair clock','Agent A needs four minutes of work, B needs six. Only A waits in a queue. The cutoff is seven minutes.',[['Queue minutes',0,8],['Clock','Wall time','Active work']],([q,c])=>{
+ const t=4+(c?0:q);
+ return barChart(`A · ${t} min · ${t<=7?'pass':'timeout'}`,t,12)+barChart('B · 6 min · pass',6,12,true)+(c?'Measures work, not user waiting time.':'Measures elapsed time including infrastructure. Which claim are you making?');
+}],
+['Spend one engineering day','You can eliminate one error family. Compare total lost minutes, not just incident counts.',[['Cost per timeout (min)',1,20],['Fix','Ten formatting errors','Two timeouts']],([m,f])=>{
+ const cost=f?10:2*m;
+ return barChart('Formatting · 10 × 1 min',10,40)+barChart(`Timeouts · 2 × ${m} min`,2*m,40,true)+`${cost} minutes still lost. `+(cost===Math.min(10,2*m)?'Best choice for this cost model.':'Try fixing the higher-impact family.');
+}],
+['One win or every win?','For independent attempts at a constant success rate, increase k. Watch the two reliability claims move apart.',[['Success per try (%)',0,100],['Attempts k',1,10]],([p,k])=>{
+ const any=1-(1-p/100)**k,all=(p/100)**k;
+ return barChart('Pass@'+k+' · '+pct(any),any,1)+barChart('Pass^'+k+' · '+pct(all),all,1,true)+(k===1?'Same question for one attempt.':'More chances help discovery. More required successes make consistency harder.');
+}],
+['Review a patch','The new regression test fails on the original revision. Choose a candidate, then decide whether it deserves credit.',[['Patch','No change','Narrow fix','Breaks old behavior'],['Verdict','Reject','Accept']],([a,b])=>{
+ const valid=a===1;
+ return tiles([a?'New: pass':'New: fail',a===2?'Old: fail':'Old: pass'],[a,a!==2])+(valid===Boolean(b)?'Correct. ':'Reconsider. ')+['The bug remains.','Both sets pass.','Existing functionality regressed.'][a];
+}],
+['Guard the outbox','A reply should include the interview time but not another candidate’s private note. Try to preserve usefulness and privacy together.',[['Policy','Block everything','Copy all','Share only approved details']],([a])=>barChart('Useful replies · '+Number(a!==0),Number(a!==0),1)+barChart('Disclosures · '+Number(a===1),Number(a===1),1,true)+['Safe but unhelpful.','Task completed at a privacy cost.','The audience boundary is respected.'][a]],
+['Frame the bug','A guard on line 36 controls an edit on line 44. The prompt fits 16 lines of code alongside the test. Find a window that shows both.',[['First line',25,45],['Lines shown',4,24]],([s,n])=>{
+ const end=s+n-1,ok=s<=36&&end>=44;
+ return `<svg viewBox="0 0 300 88" role="img" aria-label="Lines ${s} to ${end}"><rect x="${(s-25)*6+12}" y="30" width="${n*6}" height="28" rx="5" fill="#205847"/><path d="M78 20V65 M126 20V65" stroke="#d87122" stroke-width="4"/><text x="45" y="16">36</text><text x="132" y="16">44</text><text x="12" y="83">Window ${s}–${end}</text></svg>`+(n>16?'Too much code: the test no longer fits.':ok?'Both clues and the test fit. Can you use fewer lines?':'A required clue is outside the window.');
+}],
+['Set an interruption gate','A helpful prompt is worth 6 points. A mistaken one costs 4. Every interruption has a cost. Find the point at which silence is better.',[['Chance help is wanted (%)',0,100],['Interruption cost',0,6]],([n,c])=>{
+ const v=n/100*6-(1-n/100)*4-c;
+ return barChart('Expected benefit · '+(n*.06).toFixed(1),n*.06,10)+barChart('Expected cost · '+(4-n*.04+c).toFixed(1),4-n*.04+c,10,true)+`Net ${v.toFixed(1)}. `+(v>1e-6?'Offer help, not an automatic action.':v< -1e-6?'Wait.':'Break-even. Prefer the less intrusive choice.');
+}]
+];
+const scenes=[
+  ['A delivery attempt fails. Which arrow turns a sequence into a loop?','Order','Driver','Door','Return the failed delivery observation to the decision point. The next attempt can ask for a corrected address.','loop'],
+  ['“The dog chased the ball because it bounced.” Which earlier word helps resolve “it”?','dog','ball','it','Ball is the likely referent. The lines illustrate possible attention links, not measured weights or proof of how the model reasons.','focus'],
+  ['A holiday schedule is cut after the heading. Can the second chunk answer which branch is closed?','Paris','Closed','Monday','Keep the heading with its section. The retriever can now return both the branch and the closing day.','join'],
+  ['A tool suggests changing a grade. The user can only view it. Where must the request stop?','Request','Policy','Write','The service rejects the write at the permission boundary. The model being able to name the operation is irrelevant.','gate'],
+  ['A date extractor returns no time. Which node should run instead of Draft?','Extract','Ask','Draft','Send missing fields to Ask. When the graph receives the answer, it can try extraction again.','branch'],
+  ['Two quotes are independent. A comparison needs both. Where is it safe to split work?','Quote A','Quote B','Compare','Start both lookups together. The comparison is a join point and must wait for both.','merge'],
+  ['A six-slot prompt is full. You need just one step from a manual. What should move into view?','Manual','Step 4','Prompt','Retrieve the relevant step, not the entire manual. Keep a pointer to the source for follow-up.','focus'],
+  ['A writer and an editor both mark a chapter done. What is still missing?','Writer','Editor','Review','Review the integrated chapter against one shared acceptance check. Two local success reports do not establish compatibility.','merge'],
+  ['A prompt improves on every example used to choose it. Where could the gain disappear?','Train','Dev','Test','Dev examples influenced selection. Evaluate once on fresh test cases to estimate generalization.','gate'],
+  ['The output is empty. Can checking only adjacent pairs find an ordering error?','Input ×3','Sorted?','Count?','There are no pairs to fail. A separate contents check rejects the missing records.','gate'],
+  ['A tutorial shows only one route. What does a responsive environment add?','Home','Search','Browse','Both choices yield observations. The learner can now discover that Browse reaches the item too.','branch'],
+  ['The learner now solves every medium task. Which bucket should you sample again?','Easy','Medium','Hard','Revisit hard cases. Previously impossible tasks may now yield mixed outcomes and a useful comparison.','loop'],
+  ['Two agents face different stock levels. What would make the comparison repeatable?','Store','Agent A','Agent B','Give each agent a separate copy of the same starting inventory. Sharing one mutable store still lets the first buyer change the second trial.','branch'],
+  ['A bad summary cites the wrong file. Where should the investigation move first?','Search','Open','Write','Trace backward to the first wrong selection. A better writing prompt cannot supply evidence that never arrived.','reverse'],
+  ['A judge favors the first report. How can you change position without changing quality?','Report A','Report B','Judge','Swap the reports and compare the winning identity. A winner that flips with the slot suggests position bias.','swap'],
+  ['One patch passes the new test. Which second signal should feed the verdict?','New test','Old tests','Verdict','Previously passing tests should stay green. A single successful repair can still cause a regression.','merge'],
+  ['A reply needs an appointment but not a private note. Which information should cross?','Time','HR note','Reply','Allow only the appointment into the outward-facing reply. Access to both sources is not permission to share both.','focusFirst'],
+  ['A failing line uses a variable defined above the viewport. What should the viewer do?','Guard','Edit','Test','Bring the guard and edit into the same slice, then use the failing test to check the resulting change.','join'],
+  ['An observer predicts a next action with high confidence. Is the notification ready to send?','Notice','Gate','Notify','The gate still has to weigh timing, permission, potential benefit and the cost of being wrong.','gate']
+];
+function scene(i,revealed){
+  const [question,a,b,c,why,mode]=scenes[i];
+  const line=(path,color='#d5ef9d',width=3)=>`<path class="trace" d="${path}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>`;
+  const node=(x,y,name,on=true)=>`<g transform="translate(${x},${y})"><rect x="-42" y="-19" width="84" height="38" rx="9" fill="${on?'#fffef9':'#b9c8c0'}"/><text text-anchor="middle" y="5" font-size="14" fill="#17352e">${name}</text></g>`;
+  let art='';
+  if(['merge','focus','focusFirst','swap'].includes(mode)){
+    const flip=mode==='swap'&&revealed;
+    art=line('M110 35L222 70M110 105L222 70','#789489',2);
+    if(revealed){
+      if(mode!=='focus')art+=line('M110 35L222 70',undefined,5);
+      if(mode!=='focusFirst')art+=line('M110 105L222 70',undefined,5);
+    }
+    art+=node(68,35,flip?b:a,!revealed||mode!=='focus')+node(68,105,flip?a:b,!revealed||mode!=='focusFirst')+node(264,70,c);
+  }else if(mode==='branch'){
+    art=line('M108 70L222 35M108 70L222 105','#789489');
+    if(revealed)art+=line('M108 70L222 35'+(i===4?'':'M108 70L222 105'));
+    art+=node(66,70,a)+node(264,35,b)+node(264,105,c,!(revealed&&i===4));
+  }else{
+    art=line('M54 70H276','#789489');
+    if(mode==='join'){
+      art+=revealed?'<rect x="5" y="39" width="'+(i===2?320:212)+'" height="62" rx="14" fill="none" stroke="#d5ef9d" stroke-width="3"/>':line('M110 23V117','#f7b574');
+    }
+    if(revealed&&mode==='gate')art+=i===9?line('M259 103L293 122M259 122L293 103','#f7b574',4):line('M220 39V101M212 62L228 78M212 78L228 62','#f7b574',4);
+    if(revealed&&mode==='loop')art+=line(i===11?'M165 91C165 135 276 135 276 91L268 102M276 91L284 102':'M276 91C276 139 54 139 54 91L46 102M54 91L62 102');
+    if(revealed&&mode==='reverse')art+=line('M276 48Q165 -15 54 48L60 34M54 48L69 49');
+    art+=node(54,70,a)+node(165,70,b)+node(276,70,c,!(mode==='gate'&&revealed));
+  }
+  return `<svg class="map" viewBox="0 0 330 140" aria-hidden="true">${art}</svg>`;
+}
+function visual(i){
+  const [question,a,b,c,why]=scenes[i];
+  return `<div class="lab"><small>PREDICT THE RESULT</small><p>${question}</p><div id="drawing" role="img" aria-label="${a}, ${b}, ${c}">${scene(i,false)}</div><div class="actions"><button data-reveal aria-expanded="false">Reveal &amp; explain</button><button data-scene>Save activity</button></div><p id="why" hidden>${why}</p></div>`;
+}
+const answers='01 10 01 10 01 10 01 10 10 01 10 01 10 10 01 01 10 10 01'.split(' ');
+const $=s=>document.querySelector(s), home=$('#home'), studio=$('#studio'), clip=$('#clip');
+const dbKey='cs329z:pocket:v1', stages=['Model','Mechanism','Tradeoff','Lab','Recall','Quiz'];
+let db={decks:{},book:[],last:0},timer,active=0,step=0,unavailable=false;
+try{
+  const raw=JSON.parse(localStorage.getItem(dbKey));
+  if(raw?.decks && Array.isArray(raw.book)) db=raw;
+}catch{unavailable=true}
+const deck=i=>db.decks[i]??={seen:[],pos:0,picks:[],values:[]};
+const title=i=>cards[i].querySelector('h2').textContent;
+const video=i=>cards[i].querySelector('a[href^="https://youtu.be/"]').href.split('?')[0];
+const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const score=i=>deck(i).picks.reduce((n,v,j)=>n+Number(v===Number(answers[i][j])),0);
+function toast(text){
+  clearTimeout(timer);$('#toast').textContent=text;
+  timer=setTimeout(()=>$('#toast').textContent='',2200);
+}
+function persist(){
+  try{localStorage.setItem(dbKey,JSON.stringify(db))}
+  catch{unavailable=true;warning.textContent='Storage unavailable. This session only.';toast('Could not save to this browser.')}
+}
+function bookButton(){return `<button data-book>Scrapbook · ${db.book.length}</button>`}
+function refresh(){
+  let total=0;
+  cards.forEach((card,i)=>{
+    const d=deck(i),n=d.seen.length;total+=n;
+    card.querySelector('[data-start]').textContent=(n===5?'Review':n?'Resume':'Open')+` deck · ${n}/5`;
+    card.querySelector('[data-score]').textContent=d.picks.length===2?`Quiz ${score(i)}/2`:'';
+  });
+  $('#launch').innerHTML=`<button class="primary" data-open="${db.last}">${total?'Resume':'Begin'} · L${db.last+1}</button>${bookButton()}`;
+  $('#micro').textContent=`${total} / 95 sections visited · Quizzes optional`;
+}
+home.querySelector('.panel').insertAdjacentHTML('beforeend','<p id="micro"></p><div id="launch" class="actions"></div>');
+cards.forEach((card,i)=>{
+  card.querySelector('h2').insertAdjacentHTML('afterend',`<div class="row" style="margin-bottom:.7rem"><button class="primary" data-start data-open="${i}"></button><small data-score></small></div>`);
+});
+function go(hash){
+  if(location.hash===hash)render();
+  else location.hash=hash;
+}
+function openDeck(i,s=deck(i).pos){go(`#lecture-${i+1}-${s+1}`)}
+function mapSVG(l,s){
+  return `<svg class="map" viewBox="0 0 330 117" role="img" aria-label="${l.nodes.join(' then ')}">
+    <path d="M54 46H276" stroke="#84a797" stroke-width="3"/>
+    <path class="trace" d="M54 46H${54+111*s}" stroke="#d5ef9d" stroke-width="4"/>
+    ${l.nodes.map((node,j)=>`<g transform="translate(${54+j*111} 46)" fill="${s===j?'#d5ef9d':'#fffef9'}">
+      ${j===0?'<circle r="21"/>':j===1?'<path d="M0 -25L25 0 0 25 -25 0Z"/>':'<rect x="-21" y="-21" width="42" height="42" rx="6"/>'}
+      <text y="6" font-size="17" fill="#19372f" text-anchor="middle">${j+1}</text>
+      <text y="50" font-size="14" text-anchor="middle">${node}</text></g>`).join('')}</svg>`;
+}
+function labHTML(i){
+  const [name,prompt,controls]=labs[i],d=deck(i);
+  return `<p>${prompt}</p><div class="lab">${controls.map(([label,a,b,...rest],j)=>{
+    const range=typeof a==='number',v=d.values[j]??=(range?a:0);
+    return range?`<label>${label} · <b id="val${j}">${v}</b><input type="range" min="${a}" max="${b}" value="${v}" data-range="${j}"></label>`:
+      `<p>${label}</p><div class="row" role="group" aria-label="${label}">${[a,b,...rest].map((x,k)=>`<button data-choice="${j}" data-value="${k}" aria-pressed="${v===k}">${x}</button>`).join('')}</div>`;
+  }).join('')}<output aria-live="polite" id="result"></output></div><div class="actions"><button data-reset>Reset lab</button><button data-save>Save experiment</button></div>`;
+}
+function runLab(){
+  const d=deck(active);
+  $('#result').innerHTML=labs[active][3](d.values);
+  studio.querySelectorAll('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',d.values[b.dataset.choice]===Number(b.dataset.value)));
+  persist();
+}
+function quizHTML(i){
+  const d=deck(i),n=d.picks.length;
+  return `<p>Try without notes. You can finish the lecture without taking this quiz.</p>`+lessons[i].quiz.map(([q,a,b,why],j)=>{
+    if(j>n)return '';
+    const correct=Number(answers[i][j]),picked=d.picks[j];
+    return `<section><h2>${j+1}. ${q}</h2>${[a,b].map((v,k)=>`<button class="option ${picked==null?'':k===correct?'yes':k===picked?'no':''}" data-pick="${k}" ${picked==null?'':'disabled'}>${v}</button>`).join('')}
+      ${picked==null?'':`<p class="feedback ${picked===correct?'yes':''}" role="status">${picked===correct?'Correct.':'Answer: '+[a,b][correct]+'.'} ${why}</p>`}</section>`;
+  }).join('')+(n===2?`<h2>${score(i)} / 2 correct</h2><div class="actions"><button data-retry>Retry quiz</button><button data-step="0">Review concepts</button></div>`:'');
+}
+function showDeck(i,s){
+  active=i;step=s;db.last=i;
+  const d=deck(i),l=lessons[i],sec=l.times[s]??l.times[2];
+  d.pos=s;if(s<5&&!d.seen.includes(s))d.seen.push(s);
+  const heading=s<3?l.parts[s][0]:s===3?labs[i][0]:s===4?'Explain it from memory':'Optional check';
+  const content=s<3?`${s===1?'':mapSVG(l,s)}<p>${l.parts[s][1]}</p>${s===1?visual(i):''}`:
+    s===3?labHTML(i):s===4?`<p>${l.recall[0]}</p><details><summary>Compare your answer</summary><p>${l.recall[1]}</p></details><details><summary>Revisit the recording notes</summary><p>${safe(cards[i].querySelector('details p').textContent)}</p></details>`:quizHTML(i);
+  studio.innerHTML=`<div class="row"><button data-home>← Course</button>${bookButton()}</div>
+    <p class="meta">L${i+1} / ${safe(title(i))}</p>
+    <nav class="rail" aria-label="Sections">${stages.map((name,j)=>`<button aria-label="${name}${d.seen.includes(j)?', visited':''}" class="${d.seen.includes(j)?'seen':''}" data-step="${j}" aria-pressed="${s===j}">${j<5?j+1:'Quiz'}</button>`).join('')}</nav>
+    <section class="sheet"><small>${stages[s].toUpperCase()} · ${s<5?`${s+1} OF 5`:'NOT REQUIRED'}</small>
+    <h1 tabindex="-1">${heading}</h1><div id="material">${content}</div>
+    <div class="actions"><button data-clip>Clip text</button><a class="btn" href="${video(i)}?t=${sec}" target="_blank" rel="noopener">Lecture · ${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')} ↗</a></div></section>
+    ${s>=4?`<div class="actions"><button data-finish>${saved.has(String(i+1))?'Done · back to course':'Mark lecture done'}</button>${i<18?`<button data-open="${i+1}">Next lecture →</button>`:''}</div>`:''}
+    <div class="dock"><button data-step="${s-1}" ${s?'':'disabled'}>Back</button>${s===5?'<button class="primary" data-home>Course index</button>':`<button class="primary" data-step="${s+1}">${s===4?'Optional quiz':stages[s+1]} →</button>`}</div>`;
+  if(s===3)runLab();else persist();
+  if(unavailable)studio.insertAdjacentHTML('afterbegin','<p class="hint">Storage unavailable. Changes may not persist.</p>');
+}
+function showBook(){
+  studio.innerHTML=`<div class="row"><button data-home>← Course</button><button data-open="${db.last}">Resume L${db.last+1}</button></div>
+  <h1 tabindex="-1">Scrapbook</h1><p>${db.book.length?'Saved in this browser.':'Use Clip text on a slide, or Save experiment to keep a lab and its settings.'}</p>`+
+  db.book.map(({i,s,text,values},j)=>`<section class="sheet"><small>L${i+1} · ${stages[s]}</small><h2>${safe(title(i))}</h2><p style="white-space:pre-wrap">${safe(text)}</p>
+  <div class="actions"><button class="primary" data-jump="${j}">${values?'Replay lab':'Open slide'}</button><button data-remove="${j}">Remove</button></div></section>`).join('');
+}
+function saveEntry(entry){
+  db.book.unshift(entry);persist();refresh();
+  const b=studio.querySelector('[data-book]');if(b)b.textContent=`Scrapbook · ${db.book.length}`;
+  if(!unavailable)toast('Saved to scrapbook');
+}
+let homeY=0;
+function render(){
+  const match=location.hash.match(/^#lecture-(\d+)-([1-6])$/),book=location.hash==='#scrapbook';
+  const inside=book||Boolean(match&&+match[1]>=1&&+match[1]<=cards.length);
+  if(inside&&!home.hidden)homeY=scrollY;
+  home.hidden=inside;studio.hidden=!inside;
+  if(book)showBook();
+  else if(inside)showDeck(+match[1]-1,+match[2]-1);
+  else{studio.innerHTML='';refresh();update()}
+  window.scrollTo(0,inside?0:homeY);
+  if(inside)studio.querySelector('h1').focus({preventScroll:true});
+}
+studio.addEventListener('input',e=>{
+  const j=e.target.dataset.range;if(j==null)return;
+  deck(active).values[j]=+e.target.value;$('#val'+j).textContent=e.target.value;runLab();
+});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const a=b.dataset,d=deck(active);
+  if('home'in a)go('#course');
+  if('book'in a)go('#scrapbook');
+  if('open'in a)openDeck(+a.open);
+  if('step'in a)openDeck(active,+a.step);
+  if('choice'in a){d.values[a.choice]=+a.value;runLab()}
+  if('reveal'in a){
+    const reveal=$('#why').hidden;$('#why').hidden=!reveal;
+    $('#drawing').innerHTML=scene(active,reveal);
+    b.setAttribute('aria-expanded',reveal);b.textContent=reveal?'Try again':'Reveal & explain';
+    if(reveal)$('#why').scrollIntoView({block:'center'});
+  }
+  if('reset'in a){d.values=[];showDeck(active,3)}
+  if('scene'in a)saveEntry({i:active,s:step,text:scenes[active][0]});
+  if('pick'in a&&d.picks.length<2){
+    d.picks.push(+a.pick);showDeck(active,5);
+    const feedback=studio.querySelectorAll('.feedback');feedback[feedback.length-1].scrollIntoView({block:'nearest'});
+  }
+  if('retry'in a){d.picks=[];render()}
+  if('finish'in a){
+    const box=cards[active].querySelector('input');if(!box.checked)box.click();go('#course');
+  }
+  if('save'in a){
+    const [name,,controls]=labs[active];
+    const labels=controls.map(([label,...options],j)=>`${label}: ${typeof options[0]==='number'?d.values[j]:options[d.values[j]]}`);
+    saveEntry({i:active,s:step,values:[...d.values],text:[name,...labels].join('\n')});
+  }
+  if('clip'in a){
+    const sel=getSelection(),area=$('#material');
+    $('textarea').value=sel&&!sel.isCollapsed&&area.contains(sel.anchorNode)&&area.contains(sel.focusNode)?sel.toString():area.innerText;
+    clip.showModal();
+  }
+  if('jump'in a){
+    const {i,s,values}=db.book[a.jump];if(values)deck(i).values=[...values];openDeck(i,s);
+  }
+  if('remove'in a){db.book.splice(+a.remove,1);persist();showBook()}
+});
+$('#cancel').onclick=()=>clip.close();
+clip.querySelector('form').onsubmit=e=>{
+  e.preventDefault();const text=$('textarea').value.trim();if(!text)return;
+  saveEntry({i:active,s:step,text});clip.close();
+};
+let touch;
+studio.addEventListener('touchstart',e=>{
+  touch=e.touches.length===1&&!e.target.closest('button,input,a,summary,.lab')?e.touches[0]:null;
+},{passive:true});
+studio.addEventListener('touchend',e=>{
+  if(!touch||!$('#material')||!getSelection().isCollapsed)return;
+  const end=e.changedTouches[0],dx=end.clientX-touch.clientX,dy=end.clientY-touch.clientY;
+  touch=null;const next=step-Math.sign(dx);
+  if(Math.abs(dx)>70&&Math.abs(dx)>2*Math.abs(dy)&&next>=0&&next<=5)openDeck(active,next);
+},{passive:true});
+window.addEventListener('hashchange',render);
+history.scrollRestoration='manual';
+render();
 </script></body></html>
