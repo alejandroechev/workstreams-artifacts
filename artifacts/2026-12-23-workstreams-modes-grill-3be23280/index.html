@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; frame-src 'self' about:">
+<title>Grill: Modes: conversation, pairing and pipeline, round 1</title>
+<style>
+:root { --bg:#1e1e2e; --panel:#181825; --line:#45475a; --text:#cdd6f4; --dim:#a6adc8; --faint:#7f849c; --blue:#89b4fa; --green:#a6e3a1; --yellow:#f9e2af; --red:#f38ba8; --peach:#fab387; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 860px; margin: 0 auto; padding: 16px 16px 120px; }
+h1 { font-size: 22px; margin: 8px 0 4px; }
+h2 { font-size: 18px; margin: 32px 0 8px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+h3 { font-size: 16px; margin: 0; }
+p { margin: 6px 0; }
+code { background: #313244; padding: 0 4px; border-radius: 3px; font-size: 0.92em; }
+.meta { color: var(--faint); font-size: 13px; }
+.notice { background: #313244; border-left: 4px solid var(--yellow); padding: 10px 12px; border-radius: 4px; margin: 12px 0; }
+details.grounding { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin: 12px 0; }
+details.grounding summary { cursor: pointer; font-weight: 600; }
+.q { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; margin: 14px 0; }
+.q.answered { border-color: #585b70; }
+.qhead { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; justify-content: space-between; }
+.imp { font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 10px; border: 1px solid currentColor; white-space: nowrap; }
+.imp-Low { color: var(--faint); } .imp-Medium { color: var(--blue); } .imp-High { color: var(--peach); } .imp-Blocking { color: var(--red); }
+.state { font-size: 12px; color: var(--faint); }
+.q.answered .state { color: var(--green); }
+.opts { display: grid; gap: 6px; margin: 10px 0; }
+.opt { text-align: left; background: #11111b; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 9px 10px; font: inherit; cursor: pointer; display: flex; gap: 8px; }
+.opt .l { font-weight: 700; color: var(--blue); min-width: 1.6em; }
+.opt[aria-pressed="true"] { border-color: var(--blue); background: #1e2a44; }
+.reco { border-left: 3px solid var(--green); padding: 4px 10px; margin: 10px 0; color: var(--dim); }
+.reco b { color: var(--green); }
+label.al { display: block; font-size: 13px; color: var(--dim); margin: 10px 0 4px; }
+textarea { width: 100%; min-height: 64px; resize: vertical; background: #11111b; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 8px; font: inherit; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+button.b { background: #313244; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; font: inherit; cursor: pointer; min-height: 40px; }
+button.b.primary { background: var(--blue); color: #11111b; border-color: var(--blue); font-weight: 600; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button:focus-visible, textarea:focus-visible, summary:focus-visible, a:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+figure { margin: 10px 0; }
+figure img { width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--line); }
+figure iframe { width: 100%; height: 480px; border: 1px solid var(--line); border-radius: 6px; background: #11111b; }
+figcaption { font-size: 12px; color: var(--faint); margin-top: 4px; }
+.bar { position: sticky; top: 0; z-index: 5; background: rgba(30,30,46,0.96); border-bottom: 1px solid var(--line); padding: 8px 16px; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; font-size: 14px; }
+.bar a { color: var(--blue); }
+#export-section { margin-top: 40px; }
+#export { min-height: 260px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+#status { min-height: 1.5em; font-size: 14px; }
+#status.ok { color: var(--green); } #status.err { color: var(--red); }
+.explain { font-size: 13px; color: var(--dim); }
+@media (max-width: 560px) { body { font-size: 15px; } main { padding: 12px 10px 120px; } .q { padding: 12px 10px; } figure iframe { height: 500px; } }
+</style>
+</head>
+<body>
+<div class="bar" role="status" aria-live="polite">
+  <span id="count">0 of 0 answered</span>
+  <span id="blocking"></span>
+  <a href="#export-section">Copy answers ↓</a>
+</div>
+<main>
+  <h1 id="topic"></h1>
+  <p class="meta" id="meta"></p>
+  <p id="ask"></p>
+  <div class="notice">
+    <p><b>How this works.</b> Answer below: tap an option, write your own answer, or use the recommendation. Then copy the answers and paste them back to the agent with “review”.</p>
+    <p>This page doesn’t send anything, and doesn’t change <code>grill-me.md</code>. A blank answer takes the recommendation only when you press <b>Finish round &amp; copy</b>. Drafts are kept in this browser where it allows it, but copying or downloading is the reliable backup.</p>
+  </div>
+  <details class="grounding"><summary>What I checked before asking</summary><ul id="grounding"></ul></details>
+  <div id="questions"></div>
+
+  <section id="export-section" aria-labelledby="export-h">
+    <h2 id="export-h">Your answers</h2>
+    <div class="row">
+      <button class="b" id="copy" type="button">Copy answers</button>
+      <button class="b primary" id="finish" type="button">Finish round &amp; copy</button>
+      <button class="b" id="download" type="button">Download answers (.md)</button>
+    </div>
+    <p class="explain"><b>Copy answers</b> sends what you have so far, marked partial; blanks stay blank. <b>Finish round &amp; copy</b> marks it ready for review and fills each blank non-Blocking answer with “reco (default — not reviewed)”. It refuses while a Blocking question is unanswered.</p>
+    <p id="status" role="status" aria-live="polite"></p>
+    <label class="al" for="export">Answers to paste (select all and copy if the buttons can’t reach the clipboard)</label>
+    <textarea id="export" readonly spellcheck="false"></textarea>
+  </section>
+</main>
+<script id="grill-data" type="application/json">{"topic": "Modes: conversation, pairing and pipeline", "feature": "modes", "round": 1, "revision": "r1-1", "source": "~/.copilot/session-state/174fdf77-de9d-4877-b09c-31082f418c58/files/features/modes/grill-me.md", "ask": "Three ways to work on a workstream: Conversation (the Copilot session tile), Pairing (Pair Pilot) and Pipeline (new: automated steps, run by hand or on a schedule, from reusable templates). This grill covers choosing a mode when a workstream starts and switching it later, and how Pipeline replaces feature runs and Periodic sessions.", "grounding": ["Conversation is the Copilot session tile (a CLI in a terminal). Pairing is Pair Pilot (ADR 051): the Copilot SDK driving one session, with its own tools. A Switch button already turns one into the other on the same session, refused mid-turn (ADR 053).", "Feature runs (ADR 049, 050) are a fixed pipeline (Idea, Grill, Spec/Acceptance/Plan, Implement, Review, Validate, Ship). Each stage is a turn of one headless session, with gates, NEEDS INPUT questions, retries, event prompts and a child worktree workstream. The engine is pure, in both TypeScript and Rust.", "Periodic sessions (ADR 044, 046) are a headless tile with one schedule: presets, at least every 5 minutes, never piled up or caught up, a run log, auto-pause after 3 failures, and \"Open interactively\".", "Goal loops (ADR 021 to 025) are another automation: an orchestrator, workers and an evaluator, defined in YAML inside a session's files.", "Your database: 153 Copilot session tiles, but 0 Pair Pilot tiles, 0 Periodic session tiles, 0 feature runs, and 3 loop definitions with 23 runs. In practice, the grill-to-ship flow has been skills chained by hand inside a conversation, as in topics and threads.", "Topics and threads (ADR 063) made a workstream one thread of work in a topic, started from one Start dialog. The UI calls a thread a Workstream, so this grill does too."], "sections": [{"letter": "A", "theme": "What a mode is", "questions": [{"id": "A1", "title": "Where does a mode live?", "importance": "High", "context": ["Today a workstream holds tiles: Copilot session, Pair Pilot, Periodic session, and a Plan tile with a feature run are separate tiles you add next to each other.", "In ADR 063 a workstream is one thread of work, and most of yours have one Copilot session."], "options": ["The workstream has one mode at a time. Its main tile shows that mode, and the other tiles (terminal, Repo Explorer, files) are helpers", "Each tile has its own mode, so one workstream can run several at once", "Keep tile types as they are and only add a mode choice that picks the first tile"], "reco": "(a): the mode is how you are working on that thread right now. Several at once is what separate workstreams are for.", "visual": null}, {"id": "A2", "title": "Do all three modes share one Copilot session?", "importance": "High", "context": ["Pairing already continues the terminal's session when you switch (ADR 053). Periodic runs and feature runs each continue one session headless, one turn at a time. So the session can be the thread's memory, with each mode a different way of driving it."], "options": ["Yes: one session per workstream. The mode only changes what drives it, so switching keeps all the context", "No: each mode has its own session, and a switch hands over a brief", "Shared by Conversation and Pairing, but separate for Pipeline"], "reco": "(a): switching then costs nothing and loses nothing, and it is how the existing pieces already work.", "visual": {"kind": "image", "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NDAgMzAwIiByb2xlPSJpbWciIGFyaWEtbGFiZWxsZWRieT0idCBkIiBmb250LWZhbWlseT0ic3lzdGVtLXVpLCAtYXBwbGUtc3lzdGVtLCBzYW5zLXNlcmlmIj4KPHRpdGxlIGlkPSJ0Ij5PbmUgc2Vzc2lvbiwgdGhyZWUgd2F5cyB0byBkcml2ZSBpdDwvdGl0bGU+CjxkZXNjIGlkPSJkIj5BIHNpbmdsZSBDb3BpbG90IHNlc3Npb24gaG9sZHMgdGhlIHdvcmtzdHJlYW0ncyBoaXN0b3J5LiBDb252ZXJzYXRpb24gZHJpdmVzIGl0IGZyb20gYSB0ZXJtaW5hbCwgUGFpcmluZyB0aHJvdWdoIFBhaXIgUGlsb3QsIGFuZCBQaXBlbGluZSB0aHJvdWdoIGhlYWRsZXNzIHN0ZXBzLiBTd2l0Y2hpbmcgY2hhbmdlcyB0aGUgZHJpdmVyLCBub3QgdGhlIHNlc3Npb24uPC9kZXNjPgo8cmVjdCB3aWR0aD0iNjQwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iIzFlMWUyZSIvPgo8ZyBmb250LXNpemU9IjE0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj4KPHJlY3QgeD0iMjAiIHk9IjMwIiB3aWR0aD0iMTgwIiBoZWlnaHQ9IjcwIiByeD0iMTAiIGZpbGw9IiMzMTMyNDQiIHN0cm9rZT0iIzg5YjRmYSIgc3Ryb2tlLXdpZHRoPSIyIi8+Cjx0ZXh0IHg9IjExMCIgeT0iNjAiIGZpbGw9IiNjZGQ2ZjQiIGZvbnQtd2VpZ2h0PSI2MDAiPkNvbnZlcnNhdGlvbjwvdGV4dD48dGV4dCB4PSIxMTAiIHk9IjgyIiBmaWxsPSIjYTZhZGM4IiBmb250LXNpemU9IjEyIj5DTEkgaW4gYSB0ZXJtaW5hbDwvdGV4dD4KPHJlY3QgeD0iMjMwIiB5PSIzMCIgd2lkdGg9IjE4MCIgaGVpZ2h0PSI3MCIgcng9IjEwIiBmaWxsPSIjMzEzMjQ0IiBzdHJva2U9IiNhNmUzYTEiIHN0cm9rZS13aWR0aD0iMiIvPgo8dGV4dCB4PSIzMjAiIHk9IjYwIiBmaWxsPSIjY2RkNmY0IiBmb250LXdlaWdodD0iNjAwIj5QYWlyaW5nPC90ZXh0Pjx0ZXh0IHg9IjMyMCIgeT0iODIiIGZpbGw9IiNhNmFkYzgiIGZvbnQtc2l6ZT0iMTIiPlBhaXIgUGlsb3QsIHRocm91Z2ggdGhlIFNESzwvdGV4dD4KPHJlY3QgeD0iNDQwIiB5PSIzMCIgd2lkdGg9IjE4MCIgaGVpZ2h0PSI3MCIgcng9IjEwIiBmaWxsPSIjMzEzMjQ0IiBzdHJva2U9IiNmOWUyYWYiIHN0cm9rZS13aWR0aD0iMiIvPgo8dGV4dCB4PSI1MzAiIHk9IjYwIiBmaWxsPSIjY2RkNmY0IiBmb250LXdlaWdodD0iNjAwIj5QaXBlbGluZTwvdGV4dD48dGV4dCB4PSI1MzAiIHk9IjgyIiBmaWxsPSIjYTZhZGM4IiBmb250LXNpemU9IjEyIj5oZWFkbGVzcyBzdGVwcyBhbmQgZ2F0ZXM8L3RleHQ+CjxwYXRoIGQ9Ik0xMTAgMTAwIEwzMDAgMTkwIE0zMjAgMTAwIEwzMjAgMTkwIE01MzAgMTAwIEwzNDAgMTkwIiBzdHJva2U9IiM2YzcwODYiIHN0cm9rZS13aWR0aD0iMiIgZmlsbD0ibm9uZSIvPgo8cmVjdCB4PSIxOTAiIHk9IjE5MCIgd2lkdGg9IjI2MCIgaGVpZ2h0PSI4MCIgcng9IjEyIiBmaWxsPSIjNDU0NzVhIiBzdHJva2U9IiNjYmE2ZjciIHN0cm9rZS13aWR0aD0iMiIvPgo8dGV4dCB4PSIzMjAiIHk9IjIyMiIgZmlsbD0iI2NkZDZmNCIgZm9udC13ZWlnaHQ9IjYwMCI+T25lIENvcGlsb3Qgc2Vzc2lvbjwvdGV4dD4KPHRleHQgeD0iMzIwIiB5PSIyNDYiIGZpbGw9IiNhNmFkYzgiIGZvbnQtc2l6ZT0iMTIiPmhpc3RvcnksIGZpbGVzLCB0b2RvczogdGhlIHdvcmtzdHJlYW0ncyBtZW1vcnk8L3RleHQ+Cjx0ZXh0IHg9IjMyMCIgeT0iMjkyIiBmaWxsPSIjYTZhZGM4IiBmb250LXNpemU9IjEyIj5Td2l0Y2hpbmcgY2hhbmdlcyB3aGF0IGRyaXZlcyB0aGUgc2Vzc2lvbiwgbmV2ZXIgdGhlIHNlc3Npb24gaXRzZWxmPC90ZXh0Pgo8L2c+PC9zdmc+Cg==", "label": "One session, three ways to drive it", "option": "a", "path": "grill-assets/A2/one-session.svg"}}, {"id": "A3", "title": "What are they called?", "importance": "Medium", "context": [], "options": ["Conversation, Pairing, Pipeline", "Chat, Pair, Automate", "Talk, Build together, Run"], "reco": "(a): your own words, and close to Pair Pilot.", "visual": null}]}, {"letter": "B", "theme": "Choosing a mode when a workstream starts", "questions": [{"id": "B1", "title": "Where do you choose it?", "importance": "High", "context": ["There is one Start dialog (goal, brief or full conversation, topic, where it works) and the one box at the top of the sidebar. A separate \"New pairing workstream\" button starts one with Pair Pilot (ADR 051)."], "options": ["A mode switch at the top of the Start dialog, Conversation by default. The one box stays Conversation, and the \"New pairing workstream\" button goes", "Three buttons in the sidebar, one per mode", "Choose after it is created, from an empty workstream"], "reco": "(a): one place to start anything, and nothing extra for a quick question.", "visual": {"kind": "html", "html": "\u003c!doctype html>\u003chtml lang=\"en\">\u003chead>\u003cmeta charset=\"utf-8\">\u003cmeta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\u003ctitle>Start dialog with a mode switch\u003c/title>\n\u003cstyle>\nbody{margin:0;background:#11111b;color:#cdd6f4;font:13px system-ui,-apple-system,sans-serif;display:flex;justify-content:center;padding:16px}\n.d{background:#1e1e2e;border:1px solid #45475a;border-radius:8px;width:100%;max-width:440px;padding:16px}\nh1{font-size:15px;margin:0 0 12px}.seg{display:flex;border:1px solid #45475a;border-radius:6px;overflow:hidden;margin-bottom:6px}\n.seg button{flex:1;background:none;border:0;color:#a6adc8;padding:8px 4px;font:inherit;cursor:pointer}.seg button[aria-pressed=true]{background:#89b4fa;color:#11111b;font-weight:600}\n.seg button:focus-visible{outline:2px solid #f9e2af;outline-offset:-2px}.hint{color:#7f849c;font-size:11px;margin:0 0 12px}\nlabel{display:block;color:#a6adc8;font-size:11px;margin:10px 0 4px}textarea,select,input{width:100%;box-sizing:border-box;background:#11111b;color:#cdd6f4;border:1px solid #45475a;border-radius:4px;padding:6px;font:inherit}\n.row{display:flex;gap:6px}.btns{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.btns span{padding:6px 12px;border:1px solid #45475a;border-radius:4px}.btns .p{background:#89b4fa;color:#11111b;border-color:#89b4fa}\n[hidden]{display:none!important}\n\u003c/style>\u003c/head>\u003cbody>\u003cdiv class=\"d\" role=\"dialog\" aria-label=\"New workstream\">\n\u003ch1>New workstream\u003c/h1>\n\u003cdiv class=\"seg\" role=\"group\" aria-label=\"Mode\">\u003cbutton aria-pressed=\"true\" data-m=\"c\">Conversation\u003c/button>\u003cbutton aria-pressed=\"false\" data-m=\"p\">Pairing\u003c/button>\u003cbutton aria-pressed=\"false\" data-m=\"x\">Pipeline\u003c/button>\u003c/div>\n\u003cp class=\"hint\" id=\"hint\">Chat with an agent in a terminal.\u003c/p>\n\u003cdiv data-for=\"c p\">\u003clabel>Goal\u003c/label>\u003ctextarea rows=\"2\">Add an npx command to Kaksin\u003c/textarea>\u003c/div>\n\u003cdiv data-for=\"x\" hidden>\u003clabel>Template\u003c/label>\u003cselect>\u003coption>Feature: grill, spec, plan, implement, review, ship\u003c/option>\u003coption>Scheduled prompt\u003c/option>\u003coption>PR review loop\u003c/option>\u003c/select>\n\u003clabel>Idea (this template's input)\u003c/label>\u003ctextarea rows=\"2\">Add an npx command to Kaksin\u003c/textarea>\n\u003clabel>Runs\u003c/label>\u003cselect>\u003coption>Now\u003c/option>\u003coption>When I press Run\u003c/option>\u003coption>On a schedule…\u003c/option>\u003c/select>\u003c/div>\n\u003clabel>Topic\u003c/label>\u003cselect>\u003coption>Kaksin\u003c/option>\u003c/select>\n\u003clabel>Works in\u003c/label>\u003cdiv class=\"row\">\u003cselect>\u003coption>A new worktree\u003c/option>\u003c/select>\u003cselect>\u003coption>kaksin\u003c/option>\u003c/select>\u003c/div>\n\u003cdiv class=\"btns\">\u003cspan>Cancel\u003c/span>\u003cspan class=\"p\">Start\u003c/span>\u003c/div>\u003c/div>\n\u003cscript>\nconst hints={c:\"Chat with an agent in a terminal.\",p:\"You and the agent build together in Pair Pilot.\",x:\"Steps run on their own, and wait for you at gates.\"};\nfor(const b of document.querySelectorAll(\".seg button\"))b.addEventListener(\"click\",()=>{for(const o of document.querySelectorAll(\".seg button\"))o.setAttribute(\"aria-pressed\",String(o===b));const m=b.dataset.m;document.getElementById(\"hint\").textContent=hints[m];for(const s of document.querySelectorAll(\"[data-for]\"))s.hidden=!s.dataset.for.split(\" \").includes(m);});\n\u003c/script>\u003c/body>\u003c/html>\n", "label": "Start dialog with a mode switch (click the modes)", "option": "a", "path": "grill-assets/B1/start-dialog.html"}}, {"id": "B2", "title": "What does Pipeline ask for when you start one?", "importance": "High", "context": ["A template knows its own steps. What changes from run to run is its input, such as the feature idea or a scheduled prompt."], "options": ["A template, then the inputs it declares (Feature: the idea; Scheduled prompt: the prompt), and when it runs: now, by hand later, or on a schedule", "Only a template; you fill in its inputs in the pipeline view afterwards", "A free list of steps typed into the dialog"], "reco": "(a): starting a run should be as quick as starting a conversation.", "visual": null}, {"id": "B3", "title": "Can \"New workstream from here\" start any mode?", "importance": "Medium", "context": ["Today it gives the new workstream a brief or the full conversation (ADR 063)."], "options": ["Yes, the mode is separate from brief or full conversation. For example, from this conversation, start a Feature pipeline whose idea is the brief", "No, it always starts a conversation, which you can switch afterwards"], "reco": "(a): \"grill this as a feature, in its own worktree\" from a conversation becomes one step.", "visual": null}, {"id": "B4", "title": "Which mode is preselected?", "importance": "Low", "context": [], "options": ["Always Conversation", "The last one you used", "A default set on each topic"], "reco": "(a): predictable, and the one box is for quick questions anyway.", "visual": null}]}, {"letter": "C", "theme": "Switching modes later", "questions": [{"id": "C1", "title": "Which switches are allowed?", "importance": "High", "context": ["Conversation and Pairing already switch both ways. A Periodic session's \"Open interactively\" opens its session in a terminal while no run is going."], "options": ["Any mode to any other, from one mode control on the workstream, refused while an agent turn is running", "Conversation and Pairing both ways, Conversation to Pipeline (start a run), and a pipeline is left only by stopping it", "Conversation and Pairing only; pipelines don't switch"], "reco": "(a): one rule everywhere. Being refused mid-turn is what ADR 053 already does.", "visual": null}, {"id": "C2", "title": "Leaving a pipeline in the middle of a run", "importance": "High", "context": ["For example, a review step found something you'd rather discuss before it goes on."], "options": ["Allowed between steps: the run pauses, and switching back continues at the next step. At a gate it waits as usual", "Only when it waits at a gate", "Switching away stops the run"], "reco": "(a): you can always step in, and nothing is lost.", "visual": null}, {"id": "C3", "title": "Turning a conversation into a pipeline", "importance": "High", "context": ["Often the grilling already happened in chat, as in topics and threads: grill-me.md, spec.md and the rest are already in the session's files."], "options": ["You pick the template and the step to start from, and the earlier steps are marked skipped. The list shows which of their files already exist", "A pipeline always starts at its first step", "The agent reads the conversation and proposes where to start"], "reco": "(a): you know where you are, and the files you see confirm it.", "visual": null}, {"id": "C4", "title": "Is the agent told about a switch?", "importance": "Medium", "context": ["The CLI and Pair Pilot give the agent different tools, and a pipeline step expects a particular kind of answer."], "options": ["No, the next message just continues", "Yes, a short note goes with its next turn (\"You are now pairing\", or \"Step 4 of the Feature pipeline: Implement\")"], "reco": "(b): otherwise it may reach for tools it no longer has.", "visual": null}]}, {"letter": "D", "theme": "Pipeline mode", "questions": [{"id": "D1", "title": "Which engine runs pipelines?", "importance": "High", "context": ["The feature-run engine already runs steps as turns of one session, with gates, questions, retries and event prompts. The Periodic scheduler already has the schedule rules. Goal loops have a different shape: an orchestrator handing tasks to workers."], "options": ["Generalise the feature-run engine: its fixed stages become a template's steps, and the Periodic scheduler becomes a trigger", "Build on the goal-loop runtime", "Write a new engine"], "reco": "(a): most of the hard parts exist and are tested; this mostly turns hard-coded stages into data.", "visual": null}, {"id": "D2", "title": "What can a step be in the first version?", "importance": "Medium", "context": [], "options": ["A prompt turn (which can name a skill), or a gate where you approve, answer or ask for changes. Each step can set its model, whether the agent may ask, and retries", "Also branches, conditions and repeats", "Also shell commands judged by their exit code"], "reco": "(a): the Feature template needs nothing more; branches can come later.", "visual": null}, {"id": "D3", "title": "Where do templates live?", "importance": "High", "context": ["Goal loops keep their YAML inside one session's files (ADR 022), so they can't be reused from another workstream."], "options": ["YAML files in ~/.workstreams/pipelines/, plus built-in templates shipped with the app. Checked against a schema, and editable in the app's file editor", "In the app's database, edited in a form", "In each repository (.workstreams/pipelines/), versioned with the code", "Like loops, in a Copilot session's files"], "reco": "(a): personal, reusable everywhere including one-offs with no repo, and easy to diff. Per-repo templates can come later for teams.", "visual": null}, {"id": "D4", "title": "How are templates made?", "importance": "Medium", "context": [], "options": ["Ask an agent (a create-pipeline skill, like create-loop) or edit the YAML, plus \"Save as template\" from a pipeline's settings", "A visual step editor in the app", "Only by editing YAML by hand"], "reco": "(a): you already describe processes in words; the agent writes the YAML.", "visual": null}, {"id": "D5", "title": "What can start a run?", "importance": "Medium", "context": [], "options": ["By hand (Run now) or on a schedule (the Periodic presets: at least every 5 minutes, never caught up)", "Also events: a PR comment, a failed CI run, a phone message", "Only by hand; scheduling stays in Periodic sessions"], "reco": "(a): events are the monitoring mode from your first list, and can come later.", "visual": null}, {"id": "D6", "title": "Where does each scheduled run happen?", "importance": "Medium", "context": [], "options": ["In the same workstream and session every time, like Periodic sessions, so what it learns builds up", "In the same workstream, but a fresh session each run", "A new workstream in the topic for each run"], "reco": "(a), with a template option for (b) when each run should start clean.", "visual": null}, {"id": "D7", "title": "What does a pipeline workstream show?", "importance": "Medium", "context": [], "options": ["A Pipeline view as its main tile: the steps and their status, the current step's agent messages, gate actions (approve, answer, ask for changes) and past runs. The plan graph appears when a step makes a plan", "The Plan tile's run tab as it is", "A read-only log; you act from Conversation mode"], "reco": "(a): one place to watch and act, and the phone shows the same states.", "visual": null}, {"id": "D8", "title": "What becomes of the feature-run behaviour?", "importance": "High", "context": ["Today a feature run also creates a child \"feature: \u003cname>\" workstream with a new worktree, and has event prompts (push, draft PR, deploy). The Start dialog now picks the worktree when a workstream starts (ADR 063)."], "options": ["A Feature template keeps the stages, gates and event prompts as steps. The worktree comes from starting the workstream, so the child-workstream mechanism goes", "The template keeps the child-workstream behaviour", "A simpler Feature template: grill, spec and plan, implement, review; no ship steps"], "reco": "(a): the same flow, with no second way to make a worktree.", "visual": null}, {"id": "D9", "title": "Removing the old pieces", "importance": "High", "context": ["Your database has no feature runs, schedules or Periodic session tiles, and the Plan tile is also used to read plans."], "options": ["Remove feature runs (the Plan tile's run tab and dialog) and the Periodic session tile with no data migration, and keep the Plan tile for reading the grill, spec, acceptance tests and plan", "Convert any existing rows into pipelines on first start, in case another computer has some", "Keep them hidden behind a flag for one release"], "reco": "(a): there is nothing to move here. Choose (b) if your Windows machine has runs or schedules you want to keep.", "visual": null}, {"id": "D10", "title": "What about goal loops?", "importance": "High", "context": ["The Goal Loop tile (orchestrator, workers, evaluator) is automation too, and you have 3 definitions with 23 runs."], "options": ["Leave them as they are for now; later, a loop can become a kind of pipeline step", "Fold them into Pipeline mode now", "Remove them"], "reco": "(a): they work, and their shape is different. Merging them is a separate decision.", "visual": null}, {"id": "D11", "title": "What does the phone do with pipelines?", "importance": "Medium", "context": ["Gates of feature runs already reach the phone, and you can answer them there."], "options": ["It shows a pipeline's step and any gate waiting for you, and can approve, answer or Run now. Creating from the phone stays Conversation only", "It can also choose a mode and template when creating", "Nothing new on the phone yet"], "reco": "(a): acting on a waiting pipeline is the useful part on the go.", "visual": null}]}, {"letter": "E", "theme": "Showing the mode", "questions": [{"id": "E1", "title": "How does the sidebar show it?", "importance": "Low", "context": [], "options": ["A small mode icon on each row; a pipeline row also shows its step, or \"waiting for you\"", "The list grouped by mode", "Nothing"], "reco": "(a): you can tell at a glance, without regrouping your topics.", "visual": null}]}, {"letter": "Z", "theme": "Non-functional requirements", "questions": [{"id": "Z1", "title": "Any non-functional requirements?", "importance": "Low", "context": ["Performance, scale, security, accessibility, compatibility, operability. Leave blank if none matter; most features have none worth stating."], "options": [], "reco": "None unless something specific worries you. If you do have one, a number beats an adjective.", "visual": null}]}]}</script>
+<script>
+(() => {
+  "use strict";
+  const DATA = JSON.parse(document.getElementById("grill-data").textContent);
+  const LETTERS = "abcdefghij";
+  const DEFAULT = "reco (default — not reviewed)";
+  const KEY = `grill:${DATA.source}:${DATA.feature}:${DATA.round}:${DATA.revision}`;
+  const all = DATA.sections.flatMap((s) => s.questions.map((q) => ({ ...q, section: s })));
+  const answers = {};
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch { saved = {}; }
+
+  const el = (tag, attrs = {}, ...kids) => {
+    const node = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (k === "class") node.className = v; else if (k === "text") node.textContent = v; else node.setAttribute(k, v);
+    }
+    for (const kid of kids) if (kid != null) node.append(kid);
+    return node;
+  };
+  /** Text with `code` spans, built from text nodes only. */
+  const rich = (tag, text) => {
+    const node = el(tag);
+    String(text).split("`").forEach((part, i) => node.append(i % 2 ? el("code", { text: part }) : document.createTextNode(part)));
+    return node;
+  };
+
+  document.getElementById("topic").textContent = DATA.topic;
+  document.getElementById("meta").textContent = `Round ${DATA.round} · feature “${DATA.feature}” · form ${DATA.revision}`;
+  document.getElementById("ask").replaceWith(rich("p", DATA.ask));
+  const groundingList = document.getElementById("grounding");
+  for (const g of DATA.grounding) groundingList.append(rich("li", g));
+
+  const host = document.getElementById("questions");
+  for (const section of DATA.sections) {
+    host.append(el("h2", { text: `${section.letter}. ${section.theme}` }));
+    for (const q of section.questions) {
+      const blocking = q.importance === "Blocking";
+      const card = el("article", { class: "q", id: `q-${q.id}`, "aria-labelledby": `h-${q.id}` });
+      const state = el("span", { class: "state" });
+      card.append(el("div", { class: "qhead" },
+        el("h3", { id: `h-${q.id}`, text: `${q.id}. ${q.title}` }),
+        el("span", {}, el("span", { class: `imp imp-${q.importance}`, text: `Importance: ${q.importance}` }), " ", state)));
+      for (const block of q.context) card.append(rich("p", block));
+      const area = el("textarea", { id: `ans-${q.id}`, rows: "2", "aria-describedby": `reco-${q.id}` });
+      const optButtons = [];
+      if (q.options.length) {
+        const opts = el("div", { class: "opts", role: "group", "aria-label": `Options for ${q.id}` });
+        q.options.forEach((text, i) => {
+          const b = el("button", { type: "button", class: "opt", "aria-pressed": "false", "data-letter": LETTERS[i] },
+            el("span", { class: "l", text: `(${LETTERS[i]})` }), rich("span", text));
+          b.addEventListener("click", () => {
+            const note = area.value.match(/^[a-j](?:\s+—\s+([\s\S]*))?$/);
+            const rest = note ? note[1] || "" : area.value.trim() && !/^reco\b/i.test(area.value.trim()) ? area.value.trim() : "";
+            area.value = rest ? `${LETTERS[i]} — ${rest}` : LETTERS[i];
+            update(q.id);
+            area.focus();
+          });
+          optButtons.push(b);
+          opts.append(b);
+        });
+        card.append(opts);
+      }
+      if (q.visual) {
+        const fig = el("figure");
+        if (q.visual.kind === "image") fig.append(el("img", { src: q.visual.src, alt: q.visual.label }));
+        else {
+          const frame = el("iframe", { title: q.visual.label, sandbox: "allow-scripts" });
+          frame.srcdoc = q.visual.html;
+          fig.append(frame);
+        }
+        fig.append(el("figcaption", { text: `${q.visual.label}${q.visual.option ? ` — illustrates (${q.visual.option})` : ""}` }));
+        card.append(fig);
+      }
+      const reco = el("div", { class: "reco", id: `reco-${q.id}` }, el("b", { text: "Recommendation: " }), rich("span", q.reco));
+      card.append(reco);
+      card.append(el("label", { class: "al", for: `ans-${q.id}`, text: `Your answer to ${q.id} (a letter, “reco”, or your own words)` }), area);
+      const row = el("div", { class: "row" });
+      const useReco = el("button", { type: "button", class: "b", text: "Use recommendation" });
+      if (blocking) { useReco.disabled = true; useReco.title = "Blocking questions need your own answer"; }
+      useReco.addEventListener("click", () => { area.value = "reco"; update(q.id); });
+      const clear = el("button", { type: "button", class: "b", text: "Clear" });
+      clear.addEventListener("click", () => { area.value = ""; update(q.id); area.focus(); });
+      row.append(useReco, clear);
+      card.append(row);
+      area.value = typeof saved[q.id] === "string" ? saved[q.id] : "";
+      area.addEventListener("input", () => update(q.id));
+      answers[q.id] = { q, area, card, state, optButtons };
+      host.append(card);
+    }
+  }
+
+  function update(id) {
+    const a = answers[id];
+    const value = a.area.value;
+    const letter = (value.match(/^([a-j])(?:\s+—|$)/) || [])[1];
+    for (const b of a.optButtons) b.setAttribute("aria-pressed", String(b.dataset.letter === letter));
+    const done = value.trim() !== "";
+    a.card.classList.toggle("answered", done);
+    a.state.textContent = done ? "· answered" : "· not answered";
+    try { const draft = Object.fromEntries(Object.entries(answers).map(([k, v]) => [k, v.area.value])); localStorage.setItem(KEY, JSON.stringify(draft)); } catch { /* storage unavailable: copy/download remains */ }
+    summary();
+  }
+
+  function summary() {
+    const done = all.filter((q) => answers[q.id].area.value.trim()).length;
+    const open = all.filter((q) => q.importance === "Blocking" && !answers[q.id].area.value.trim()).map((q) => q.id);
+    document.getElementById("count").textContent = `${done} of ${all.length} answered`;
+    document.getElementById("blocking").textContent = open.length ? `Blocking without an answer: ${open.join(", ")}` : "No Blocking questions open";
+    document.getElementById("export").value = packet(false);
+  }
+
+  function packet(final) {
+    const blanks = all.filter((q) => !answers[q.id].area.value.trim()).map((q) => q.id);
+    const out = [
+      `# Grill answers: ${DATA.topic}`,
+      `Feature: ${DATA.feature}`,
+      `Round: ${DATA.round}`,
+      `Revision: ${DATA.revision}`,
+      `Source: ${DATA.source}`,
+      `Submission: ${final ? "finished round, ready for review" : "partial"}`,
+      final ? `Defaulted to the recommendation: ${blanks.length ? blanks.join(", ") : "none"}` : `Unanswered: ${blanks.length ? blanks.join(", ") : "none"}`,
+      "",
+    ];
+    for (const section of DATA.sections) {
+      out.push(`## ${section.letter}. ${section.theme}`, "");
+      for (const q of section.questions) {
+        const raw = answers[q.id].area.value.replace(/\s+$/, "");
+        const answer = raw.trim() ? raw : final && q.importance !== "Blocking" ? DEFAULT : "";
+        out.push(`### Round ${DATA.round} · ${q.id}. ${q.title}`, `**Importance:** ${q.importance}`, "");
+        for (const block of q.context) out.push(block, "");
+        q.options.forEach((text, i) => out.push(`- (${LETTERS[i]}) ${text}`));
+        if (q.options.length) out.push("");
+        if (q.visual) out.push(`**Visual:** ${q.visual.path} "${q.visual.label}"${q.visual.option ? ` (${q.visual.option})` : ""}`, "");
+        out.push(`**Recommendation:** ${q.reco}`, "");
+        const letter = (answer.match(/^([a-j])(?:\s+—|$)/) || [])[1];
+        const chosen = letter && q.options[LETTERS.indexOf(letter)];
+        out.push(`**Answer:** ${answer}`);
+        if (chosen) out.push(`**Chosen option:** (${letter}) ${chosen}`);
+        out.push("", "---", "");
+      }
+    }
+    return out.join("\n");
+  }
+
+  const status = (text, ok) => { const s = document.getElementById("status"); s.textContent = text; s.className = ok ? "ok" : "err"; };
+
+  async function copy(text) {
+    const box = document.getElementById("export");
+    box.value = text;
+    try {
+      if (!navigator.clipboard || !window.isSecureContext) throw new Error("no clipboard");
+      await navigator.clipboard.writeText(text);
+      status("Copied. Paste it to the agent and say review.", true);
+    } catch {
+      box.focus();
+      box.select();
+      status("Couldn’t reach the clipboard. The answers are selected below: copy them by hand.", false);
+    }
+  }
+
+  document.getElementById("copy").addEventListener("click", () => copy(packet(false)));
+  document.getElementById("finish").addEventListener("click", () => {
+    const open = all.filter((q) => q.importance === "Blocking" && !answers[q.id].area.value.trim());
+    if (open.length) {
+      status(`Answer the Blocking questions first: ${open.map((q) => q.id).join(", ")}.`, false);
+      answers[open[0].id].area.focus();
+      return;
+    }
+    copy(packet(true));
+  });
+  document.getElementById("download").addEventListener("click", () => {
+    const url = URL.createObjectURL(new Blob([packet(false)], { type: "text/markdown;charset=utf-8" }));
+    const link = el("a", { href: url, download: `grill-${DATA.feature}-round-${DATA.round}-answers.md` });
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    status("Downloaded as a partial answer file.", true);
+  });
+
+  for (const id of Object.keys(answers)) update(id);
+})();
+</script>
+</body>
+</html>
