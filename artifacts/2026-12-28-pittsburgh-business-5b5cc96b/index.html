@@ -46,6 +46,67 @@ article details{margin:8px 0;border-top:1px solid #d5deda;padding-top:10px}summa
 #startAid{background:#e4ece8;padding:16px;border-radius:12px}
 @media(max-width:950px){#paths{grid-template-columns:1fr}#paths button{padding:14px}#paths b{display:inline;margin-right:12px}#paths span{margin:0 0 0 30px}#welcome{margin:20px auto}}
 @media(max-width:640px){nav button:first-child{flex-basis:100%}}
+body.mapping header{display:none}
+body.mapping nav{margin:0;padding:8px 0;flex-wrap:nowrap;overflow:auto}
+body.mapping nav button{flex:1 0 auto;font-size:14px;padding:9px}
+#atlas{width:100vw;position:relative;left:50%;transform:translateX(-50%);height:calc(100dvh - 58px);min-height:500px;background:#e2edea;isolation:isolate;overflow:hidden}
+#map,#tiles,#pins{position:absolute;inset:0}
+#map{touch-action:none;cursor:grab;user-select:none;overflow:hidden}
+#map:active{cursor:grabbing}
+#map.picking{cursor:crosshair}
+#map.picking #pins{pointer-events:none}
+#tiles img{position:absolute;width:256px;height:256px;pointer-events:none;filter:saturate(.64)}
+#pins>*{position:absolute;transform:translate(-50%,-50%);border-radius:50%;height:34px;min-width:34px;padding:0 5px;display:grid;place-items:center;background:#08665d;color:white;border:3px solid white;box-shadow:0 2px 6px #10374266;font-size:14px;font-weight:750}
+#pins .two{background:#674d94}
+#pins .cluster{background:#103742;outline:5px solid #0e53553a}
+#pins .origin{background:#165ece;font-size:22px;z-index:1}
+#pins button:hover,#pins .chosen,#pins button:focus-visible{background:#ffcf65;color:#102f38;z-index:2;outline:4px solid #10374255}
+#pins .chosen:after{content:attr(title);position:absolute;top:38px;background:white;color:#103742;border-radius:10px;box-shadow:0 2px 8px #10374235;padding:4px 9px;white-space:nowrap}
+.float,#rail,#tools button,#searchBox,#pinHelp{border:0;border-radius:16px;background:white;box-shadow:0 2px 12px #10374230}
+#searchBox,#rail,#tools,#credit,#pinHelp,#tileError{position:absolute}
+#searchBox{top:16px;left:16px;display:flex;align-items:center;padding:5px;width:350px;gap:3px}
+#searchBox input{min-width:0;flex:1;border:0;background:none}
+#searchBox button,#tools button,#rail button{font-size:14px}
+#filterBtn{background:#105953;color:white}
+#rail{left:16px;top:84px;bottom:18px;width:350px;overflow:auto;overscroll-behavior:contain}
+#railHead{position:sticky;top:0;background:white;padding:10px 14px;border-bottom:1px solid #dce6e1;z-index:1}
+#railHead .bar{margin:0 0 4px}
+#railHead button{padding:6px 10px}
+#rail .campusRow{display:flex;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid #e1e9e5;border-radius:0;padding:14px;align-items:center}
+.campusRow i{flex:none;font-style:normal;background:#08665d;color:white;border-radius:100%;width:28px;line-height:28px;text-align:center}
+.campusRow i.two{background:#674d94}
+.campusRow span span{display:block;font-weight:400;font-size:13px;margin-top:3px}
+#rail article{border:0;padding:16px;font-size:15px}
+#tools{right:16px;top:16px;display:grid;justify-items:end;gap:8px}
+#tools button{border-radius:12px;min-width:42px;min-height:42px}
+#tools button:hover{background:#105953}
+#tools .zoom{font-size:21px;padding:3px}
+#credit{bottom:0;right:0;background:#fffffff0;padding:2px 6px;font-size:11px}
+#tileError{right:8px;bottom:25px;background:white;font-size:12px;padding:5px}
+#pinHelp{top:14px;left:50%;transform:translateX(-50%);max-width:64%;padding:9px;text-align:center;font-size:14px}
+#atlas.placing :is(#rail,#searchBox,#setHome,#fit){display:none}
+dialog{width:min(680px,95vw);border:0;border-radius:18px;padding:20px;color:inherit;max-height:88dvh}
+dialog::backdrop{background:#102f3866}
+dialog .bar{margin-top:0}
+#address{width:min(440px,95vw)}
+#address button{margin:4px 0}
+#address input{width:100%}
+#homeMessage{color:#86381c}
+@media(max-width:760px){
+ body.mapping nav{gap:4px}
+ body.mapping nav button{padding:8px 7px;font-size:13px}
+ #atlas{height:calc(100dvh - 54px);min-height:540px}
+ #searchBox{left:8px;top:8px;width:calc(100% - 16px)}
+ #tools{right:8px;top:72px;gap:6px}
+ #rail{left:0;bottom:0;top:auto;width:100%;height:37%;border-radius:18px 18px 0 0}
+ #rail.expanded{height:75%}
+ #credit{bottom:37%}#tileError{bottom:calc(37% + 22px)}
+ #atlas:has(#rail.expanded) #credit{bottom:75%}
+ #atlas.placing #credit{bottom:0}
+ #pinHelp{width:95%;max-width:none;top:6px}
+ #atlas.placing #tools{top:110px}
+}
+@media(min-width:761px){#expandRail{display:none}}
 </style>
 <header>
 <svg viewBox="0 0 640 260" aria-hidden="true" fill="none" stroke="#fdc956" stroke-width="4">
@@ -72,7 +133,35 @@ article details{margin:8px 0;border-top:1px solid #d5deda;padding-top:10px}summa
 <p>Find three colleges you’re curious about. Save them on <a href="https://bigfuture.collegeboard.org/pay-for-college/bigfuture-scholarships-2028">BigFuture</a> by June 30, 2027, for a chance at a scholarship. Saving them here doesn’t enter the drawing.</p>
 <button id="early">Explore two junior programs</button></div>
 </section>
-<section hidden>
+<section id="colleges" hidden>
+<div id="atlas">
+<div id="map" tabindex="0" role="region" aria-label="Campus map. Drag or use arrow keys to move, plus and minus to zoom. Select a numbered marker or a college from the list.">
+<div id="tiles"></div><div id="pins"></div>
+</div>
+<div id="searchBox"><input type="search" id="q" aria-label="Search colleges or areas" placeholder="Search colleges or areas"><button id="filterBtn">Filters</button><button id="clear">Reset</button></div>
+<div id="tools">
+<button id="setHome">⌂ Set home</button><button id="fit">Fit all</button>
+<button class="zoom" id="zoomIn" aria-label="Zoom in">+</button><button class="zoom" id="zoomOut" aria-label="Zoom out">−</button>
+</div>
+<div id="pinHelp" hidden>Zoom in, then tap the map to choose home. <button id="cancelPin">Cancel</button></div>
+<div id="tileError" hidden>Street map unavailable · pins still work</div>
+<div id="credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></div>
+<aside id="rail" aria-label="Campus results">
+<div id="railHead"><div class="bar"><b id="resultCount" aria-live="polite"></b><button id="expandRail">Expand</button><button id="allCards">Cards ↓</button></div>
+<div class="muted" id="distanceNote"></div></div>
+<div id="results"></div>
+</aside>
+</div>
+<dialog id="address" aria-labelledby="addressTitle">
+<div class="bar"><h2 id="addressTitle">Set home</h2><button id="closeHome">Close</button></div>
+<p>Use a nearby intersection if you prefer. Only the pin coordinates are saved in this browser’s local storage. Anyone using this browser profile could see them.</p>
+<button id="dropPin">Pick on map</button> <button id="locate">Use my location</button>
+<form id="coords"><label>Or paste latitude, longitude<input id="coordText" placeholder="40.4406, -80.0005" autocomplete="off" required></label><button>Save coordinates</button></form>
+<div id="homeMessage" role="status"></div>
+<div id="manageHome"><button id="centerHome">Show home</button> <button id="forget">Clear home</button></div>
+<p class="muted">OpenStreetMap serves tiles for the visible area. Home distances are calculated here, not by a routing service. Choosing directions from home shares the pin with Google Maps.</p>
+</dialog>
+<div id="belowMap" class="bar"><h2>Campus details</h2><button id="backMap">Back to map ↑</button></div>
 <div class="note"><b>11th grade now · Graduate spring 2028 · Start college fall 2028</b>
 <p>Try one campus visit this spring. Ask a student which class made business feel real. When you’re ready, open the plan below.</p>
 <button id="junior">See junior opportunities</button></div>
@@ -82,12 +171,13 @@ article details{margin:8px 0;border-top:1px solid #d5deda;padding-top:10px}summa
 <p><b>Summer 2027:</b> Test a business interest through a job, a community project or a business simulation. Record results, hours and leadership. Draft an activities list and essays. Arrange translations for any overseas transcripts. Ask each school for fall 2028 admission, merit and housing rules.</p>
 <p><b>August–December 2027:</b> Apply as a senior. Aim for early November as a personal target, checking each portal first. Pitt’s earlier merit cutoff was December 1. Recheck Equitable, GE-Reagan, HACER and <a href="https://www.cmu.edu/admission/admission/application-plans-deadlines">CMU admission dates</a>. Submit the 2028–29 FAFSA and required CSS Profile when available.</p>
 <p><b>January–June 2028:</b> Recheck Pittsburgh Foundation, HSF, PMAHCC, Pitt Greensburg and CCAC. Complete GrantUs and Promise steps early. Compare written commuter offers and appeal changed circumstances before each deposit deadline. Request final transcripts.</p></details>
-<div class="bar"><h2>Find a campus</h2><button id="clear">Reset filters</button></div>
+<dialog id="filterDialog" aria-labelledby="filterTitle">
+<div class="bar"><h2 id="filterTitle">Filter campuses</h2><button id="resetDialog">Reset filters</button></div>
 <p>Start with <b>Pitt</b> for internships, <b>RMU</b> for GPA-based aid, <b>Penn State Greater Allegheny</b> for a local public degree and <b>CCAC</b> for transfer. Check <b>Duquesne</b> first if Pittsburgh Promise eligible.</p>
 <form class="filters" id="filters" onsubmit="return false">
-<label>Search<input id="q" placeholder="School or area"></label>
 <label>Degree<select id="degree"><option value="">All routes</option><option>Bachelor</option><option>Associate</option></select></label>
-<label>Drive at most<select id="drive"><option value="60">60 minutes</option><option value="45">45 minutes</option><option value="30">30 minutes</option><option value="15">15 minutes</option><option value="75">+ fringe to 75</option></select></label>
+<label>Downtown drive<select id="drive"><option value="60">≤ 60 minutes</option><option value="45">≤ 45 minutes</option><option value="30">≤ 30 minutes</option><option value="15">≤ 15 minutes</option><option value="75">All incl. fringe</option></select></label>
+<label>Home radius (mi)<input id="radius" type="number" min="0" step="any" placeholder="Set home first" disabled></label>
 <label>Area of study<select id="field"><option value="">Any focus</option></select></label>
 <label>Annual price cap<input id="cap" type="number" min="0" placeholder="No cap ($)"></label>
 <label>Cap applies to<select id="basis"><option value="cost">Tuition + fees</option><option value="net">Average net</option></select></label>
@@ -95,8 +185,11 @@ article details{margin:8px 0;border-top:1px solid #d5deda;padding-top:10px}summa
 <label>Business review<select id="ac"><option value="">Any / unknown</option><option>AACSB</option><option>ACBSP</option><option>IACBE</option></select></label>
 <label>Graduation ≥<select id="grad"><option value="0">Any rate</option><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option><option value="80">80%</option></select></label>
 <label>Housing screen<select id="home"><option value="">All policies</option><option value="1">Hide high risk</option><option value="2">Family waiver</option></select></label>
-<label>Sort by<select id="sort"><option value="time">Shortest drive</option><option value="cost">Tuition + fees</option><option value="net">Average net</option><option value="grad">Graduation ↓</option><option value="earn">Business pay ↓</option><option value="admit">Admit rate ↓</option></select></label>
+<label>Sort by<select id="sort"><option value="time">Downtown drive</option><option value="distance" id="near" disabled>Nearest home</option><option value="cost">Tuition + fees</option><option value="net">Average net</option><option value="grad">Graduation ↓</option><option value="earn">Business pay ↓</option><option value="admit">Admit rate ↓</option></select></label>
 </form>
+<p class="muted">Home radius uses straight-line miles. Drive times always start Downtown. Choose “All incl. fringe” to include campuses beyond the one-hour Downtown limit.</p>
+<button id="applyFilters">Show campuses</button>
+</dialog>
 <p class="muted">Driving from Downtown without traffic, not door to door. Prices are historical annual benchmarks, not 2028 quotes. Average net includes living costs after gift aid. Graduation and admission are school-wide. Open a card for field earnings, exceptions and sources.</p>
 <div class="bar"><b id="found" aria-live="polite"></b><button id="view">Compact table</button></div>
 <div id="schools"></div>
@@ -269,7 +362,13 @@ function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch{} $('co
 const selected=s=>data.selected.includes(s.id),toggle=s=>`<button data-id="${s.id}" aria-pressed="${selected(s)}">${selected(s)?'Remove':'Compare'}</button>`;
 const tag=(s,r=false)=>`<span class="tag ${r?'risk':''}">${s}</span>`;
 const nav=[...document.querySelectorAll('nav button')];
-function page(i){document.querySelectorAll('main>section').forEach((s,j)=>{s.hidden=i!==j;nav[j].classList.toggle('active',i===j);nav[j].setAttribute('aria-pressed',i===j)});if(nav[i].id==='count')compare();nav[i].focus({preventScroll:true});document.querySelector('nav').scrollIntoView()}
+function page(i){
+ document.body.classList.toggle('mapping',i===1);
+ document.querySelectorAll('main>section').forEach((s,j)=>{s.hidden=i!==j;nav[j].classList.toggle('active',i===j);nav[j].setAttribute('aria-pressed',i===j)});
+ if(i===1){if(active)focusPoint(coords[active.id],14);else fitMap()}else placing(false);
+ if(nav[i].id==='count')compare();
+ nav[i].focus({preventScroll:true});document.querySelector('nav').scrollIntoView()
+}
 nav.forEach((b,i)=>b.onclick=()=>page(i));
 const paths=[
  ['Marketing or event management?','Would you rather design the campaign or run the event?',[[215442,'Explore the business behind music, sports and live events.'],[214786,'Try management and marketing together, or use analytics to see what sells.']]],
@@ -297,22 +396,215 @@ const destinations={238014:'West Virginia Northern Community College Weirton WV'
 function card(s){
  const linked=awards.filter(a=>a.ids.includes(s.id)), dest=encodeURIComponent(destinations[s.id]||s.name+' '+s.area.split(' ·')[0]+' Pennsylvania');
  return `<article class="${s.risk||s.time>=50?'warn':''}"><small>${s.area} · ${s.sector}</small><h3>${s.name}</h3>
- <div>${tag(s.degree)}${tag(s.ac)}${tag(s.time+' min',s.time>=50)}${s.risk?tag('Housing risk',true):s.policy?tag('Waiver'):''}</div>
+ <div>${tag(s.degree)}${tag(s.ac)}${tag(s.time+' min Downtown',s.time>=50)}${s.risk?tag('Housing risk',true):s.policy?tag('Waiver'):''}</div>
+ <div class="links">${origin?`<b>${s.distance.toFixed(1)} mi straight from home</b>`:''}${link('www.google.com/maps/dir/?api=1&destination='+dest+(origin?'&origin='+encodeURIComponent(origin.join(',')):''),origin?'Directions from home · Google Maps':'Directions · Google Maps')}</div>
  <div class="numbers">${metric('Tuition + fees',money(s.cost))}${metric('Avg net / yr',money(s.net))}${metric('Graduation',pct(s.grad))}${metric('Admission',pct(s.admit))}</div>
  <p class="facts">${s.fields.split(',').join(' · ')}</p><p>${s.note}</p>
  <details><summary>Commute, pay &amp; sources</summary><p>${s.time} min · ${s.miles||'&lt;1'} mi one way. ${s.policy||'Confirm commuter status and parking before committing.'}</p>
  ${s.degree==='Bachelor'?`<p>Median pay four years out: ${s.general?'general business':'administration/management'} ${money(s.earn)}, accounting ${money(s.acct)}, finance ${money(s.finance)}. ${s.general?'Compare pooled general business cautiously.':''} — not reported.</p>`:'<p>Compare transfer credits, not bachelor’s pay, at this stage.</p>'}
- <div class="links">${link(s.source,'College')}${s.price?link(s.price,'Rate sheet'):''}${s.housing?link(s.housing,'Housing'):''}${link('collegescorecard.ed.gov/school/?'+s.id,'Scorecard')}${link('www.google.com/maps/dir/?api=1&destination='+dest,'Route from home')}</div></details>
+ <div class="links">${link(s.source,'College')}${s.price?link(s.price,'Rate sheet'):''}${s.housing?link(s.housing,'Housing'):''}${link('collegescorecard.ed.gov/school/?'+s.id,'Scorecard')}</div></details>
  <div class="foot"><small>Campus funding</small>${linked.map(a=>`<div>${link(a.url,a.name)}</div>`).join('')}<div class="bar"><button data-aid="${s.id}">See award rules (${linked.length})</button>${toggle(s)}</div></div></article>`
 }
-let compact=false;
+// College Scorecard campus locations; Weirton uses the published 150 Park Avenue address.
+const coords={
+ 203456:[40.616966,-80.576702],205957:[40.376919,-80.620524],210605:[40.450908,-80.018453],
+ 211079:[40.655601,-80.305876],211343:[40.829364,-79.911433],211431:[40.439293,-79.963448],
+ 211440:[40.443570,-79.941993],211556:[40.448432,-79.926083],212106:[40.435890,-79.993123],
+ 212656:[40.772518,-80.321826],213358:[40.568615,-80.014851],214698:[40.678271,-80.296316],
+ 214786:[40.345591,-79.827428],215275:[40.276447,-79.532676],215293:[40.444388,-79.953254],
+ 215442:[40.438768,-80.002061],215655:[40.520415,-80.210468],215798:[40.292650,-79.403762],
+ 215947:[40.309407,-79.557433],216038:[41.062719,-80.045965],216667:[40.170622,-80.240490],
+ 216825:[40.234321,-79.564897],498571:[40.064964,-79.886790],238014:[40.412186,-80.550935]
+};
+const mapEl=$('map'),homeKey='pghBusiness.home.v1',rad=Math.PI/180;
+let compact=false,origin=null,visible=[],active=null,zoom=10,center=[40.44,-80],picking=false;
+const validPin=p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&p[0]>=38&&p[0]<=43&&p[1]>=-83&&p[1]<=-77;
+try{const p=JSON.parse(localStorage.getItem(homeKey));if(validPin(p))origin=p}catch{}
+function homeDistances(){
+ for(const s of schools){
+  if(!origin){s.distance=null;continue}
+  const [a,b]=coords[s.id],[c,d]=origin;
+  s.distance=7917.6*Math.asin(Math.sqrt(Math.sin((a-c)*rad/2)**2+Math.cos(a*rad)*Math.cos(c*rad)*Math.sin((b-d)*rad/2)**2))
+ }
+ $('near').disabled=$('radius').disabled=!origin;
+ $('radius').placeholder=origin?'No limit':'Set home first';
+ $('setHome').textContent=origin?'⌂ Home':'⌂ Set home';
+ $('sort').value=origin?'distance':'time';
+ $('radius').value=''
+}
+homeDistances();
+function storePin(p){
+ if(p&&!validPin(p)){$('homeMessage').textContent='Choose a point in the Pittsburgh region (latitude, longitude).';return}
+ try{if(p)localStorage.setItem(homeKey,JSON.stringify(p));else localStorage.removeItem(homeKey)}
+ catch{$('homeMessage').textContent='Browser storage is unavailable. Allow site storage to save or clear home.';return}
+ origin=p;homeDistances();placing(false);$('address').close();active=null;render()
+}
+function placing(on){
+ picking=on;$('atlas').classList.toggle('placing',on);mapEl.classList.toggle('picking',on);$('pinHelp').hidden=!on
+}
+$('setHome').onclick=()=>{
+ $('manageHome').hidden=!origin;$('coordText').value='';$('homeMessage').textContent='';$('address').showModal()
+};
+$('coords').onsubmit=e=>{e.preventDefault();storePin(val('coordText').split(',').map(Number))};
+$('forget').onclick=()=>storePin(null);
+$('closeHome').onclick=()=>$('address').close();
+$('centerHome').onclick=()=>{$('address').close();focusPoint(origin,14)};
+$('dropPin').onclick=()=>{$('address').close();placing(true);mapEl.focus({preventScroll:true})};
+$('cancelPin').onclick=()=>placing(false);
+$('locate').onclick=()=>{
+ const dialog=$('address'),msg=$('homeMessage');
+ if(!navigator.geolocation){msg.textContent='Location unavailable. Pick a point on the map instead.';return}
+ msg.textContent='Waiting for location permission…';
+ const request=Symbol();dialog.request=request;
+ navigator.geolocation.getCurrentPosition(({coords:c})=>{
+  if(!dialog.open||dialog.request!==request)return;
+  $('coordText').value=`${c.latitude.toFixed(5)}, ${c.longitude.toFixed(5)}`;
+  msg.textContent='Review the coordinates above, then save.'
+ },()=>{if(dialog.request===request)msg.textContent='Location unavailable. Try picking on the map.'},{timeout:12000})
+};
+$('address').onclose=()=>{$('address').request=null};
+// Web Mercator positions are expressed in pixels at the current integer tile zoom.
+function project([lat,lon],z=zoom){
+ const size=256*2**z;
+ return [(lon+180)/360*size,(1-Math.asinh(Math.tan(lat*rad))/Math.PI)*size/2]
+}
+function unproject(x,y){
+ const size=256*2**zoom;
+ return [Math.atan(Math.sinh(Math.PI*(1-2*y/size)))/rad,x/size*360-180]
+}
+function frame(){
+ const w=mapEl.clientWidth,h=mapEl.clientHeight,mobile=w<=760;
+ const left=mobile?28:396,top=mobile?88:52,right=w-76,bottom=mobile?h*.63-54:h-54;
+ return {w,h,x:(left+right)/2,y:(top+bottom)/2,width:right-left,height:bottom-top}
+}
+function focusPoint(p,z){
+ zoom=z;const [x,y]=project(p),f=frame();
+ center=unproject(x+f.w/2-f.x,y+f.h/2-f.y);paint()
+}
+function fitMap(){
+ if(!mapEl.clientWidth)return;
+ const pts=visible.map(s=>coords[s.id]);if(origin)pts.push(origin);
+ if(!pts.length)pts.push([40.44,-80]);
+ const f=frame(),xs=pts.map(p=>project(p,0)[0]),ys=pts.map(p=>project(p,0)[1]);
+ const x=Math.min(...xs),y=Math.min(...ys),dx=Math.max(...xs)-x,dy=Math.max(...ys)-y;
+ zoom=Math.max(7,Math.min(14,Math.floor(Math.log2(Math.min(f.width/(dx||.001),f.height/(dy||.001))))));
+ focusPoint(unproject((x+dx/2)*2**zoom,(y+dy/2)*2**zoom),zoom)
+}
+function paint(){
+ const f=frame();if(!f.w)return;
+ const [cx,cy]=project(center),left=Math.round(cx-f.w/2),top=Math.round(cy-f.h/2);
+ const tiles=$('tiles'),keep=new Set();
+ for(let x=Math.floor(left/256);x*256<left+f.w;x++)for(let y=Math.floor(top/256);y*256<top+f.h;y++){
+  const id=`tile-${zoom}-${x}-${y}`;let img=$(id);
+  if(!img){
+   img=new Image();img.id=id;img.alt='';img.draggable=false;
+   img.onerror=()=>{if(img.isConnected){img.hidden=true;$('tileError').hidden=false}};
+   img.src=`https://tile.openstreetmap.org/${zoom}/${x}/${y}.png`;tiles.append(img)
+  }
+  img.style.left=x*256-left+'px';img.style.top=y*256-top+'px';keep.add(id)
+ }
+ for(const child of [...tiles.children])if(!keep.has(child.id))child.remove();
+ $('tileError').hidden=!tiles.querySelector('[hidden]');
+ const pins=$('pins'),groups=[];pins.replaceChildren();
+ function pin(p,text,title,cls,action){
+  const [x,y]=project(p),el=document.createElement('button');
+  el.style.left=x-left+'px';el.style.top=y-top+'px';el.className=cls;el.textContent=text;el.title=title;
+  el.setAttribute('aria-label',title);el.onclick=action;pins.append(el)
+ }
+ if(origin)pin(origin,'⌂','Manage home','origin',()=> $('setHome').click());
+ for(const s of visible){
+  const [x,y]=project(coords[s.id]);
+  const g=groups.find(g=>Math.hypot(x-g.x,y-g.y)<42);
+  if(g)g.items.push(s);else groups.push({x,y,items:[s]})
+ }
+ for(const g of groups){
+  const s=g.items[0],n=g.items.length;
+  if(n>1)pin(coords[s.id],n+'×',`Zoom to ${n} campuses`,'cluster',()=>focusPoint(coords[s.id],Math.min(18,zoom+2)));
+  else pin(coords[s.id],visible.indexOf(s)+1,s.name,(s.degree==='Associate'?'two ':'')+(active===s?'chosen':''),()=>selectCampus(s));
+  if(origin){
+   const [x,y]=project(origin);
+   if(Math.hypot(x-g.x,y-g.y)<36){
+    const marker=pins.lastChild;
+    marker.style.transform=`translate(-50%,-50%) translateY(${g.y<y?-38:38}px)`;
+    marker.style.boxShadow=`0 ${g.y<y?23:-23}px 0 -15px #103742,0 2px 6px #10374266`
+   }
+  }
+ }
+}
+function scaleBy(step,x=frame().x,y=frame().y){
+ const f=frame(),[cx,cy]=project(center),pt=unproject(cx+x-f.w/2,cy+y-f.h/2);
+ zoom=Math.min(18,Math.max(7,zoom+step));const [u,v]=project(pt);
+ center=unproject(u-x+f.w/2,v-y+f.h/2);paint()
+}
+$('fit').onclick=()=>{active=null;rail();fitMap()};
+$('zoomIn').onclick=()=>scaleBy(1);$('zoomOut').onclick=()=>scaleBy(-1);
+const pointers=new Map();let moved=false,pinch=0,start,raf;
+function pan(dx,dy){
+ const [x,y]=project(center),[a,b]=unproject(x-dx,y-dy);
+ center=[Math.min(44,Math.max(37,a)),Math.min(-76,Math.max(-84,b))];
+ cancelAnimationFrame(raf);raf=requestAnimationFrame(paint)
+}
+const localPoint=e=>{const r=mapEl.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+const gap=()=>{const [a,b]=pointers.values();return Math.hypot(a[0]-b[0],a[1]-b[1])};
+mapEl.onpointerdown=e=>{
+ if(e.target.closest('button')||e.button!==0)return;
+ mapEl.setPointerCapture(e.pointerId);start=localPoint(e);pointers.set(e.pointerId,start);
+ moved=pointers.size>1;if(moved)pinch=gap()
+};
+mapEl.onpointermove=e=>{
+ const last=pointers.get(e.pointerId);if(!last)return;
+ const [x,y]=localPoint(e);pointers.set(e.pointerId,[x,y]);
+ if(pointers.size===2){
+  const d=gap();
+  if(d>pinch*1.5||d<pinch/1.5){const [a,b]=pointers.values();scaleBy(d>pinch?1:-1,(a[0]+b[0])/2,(a[1]+b[1])/2);pinch=d}
+ }else{
+  moved=moved||Math.hypot(x-start[0],y-start[1])>5;
+  if(moved)pan(x-last[0],y-last[1])
+ }
+};
+mapEl.onpointercancel=e=>pointers.delete(e.pointerId);
+mapEl.onpointerup=e=>{
+ if(!pointers.delete(e.pointerId)||moved||!picking)return;
+ const f=frame(),[cx,cy]=project(center),[x,y]=localPoint(e);
+ const p=unproject(cx+x-f.w/2,cy+y-f.h/2).map(n=>+n.toFixed(5));
+ placing(false);$('setHome').click();$('coordText').value=p.join(', ');$('homeMessage').textContent='Confirm this pin with Save coordinates.'
+};
+mapEl.addEventListener('wheel',e=>{e.preventDefault();scaleBy(e.deltaY<0?1:-1,...localPoint(e))},{passive:false});
+mapEl.onkeydown=e=>{
+ const shift={ArrowLeft:[80,0],ArrowRight:[-80,0],ArrowUp:[0,80],ArrowDown:[0,-80]}[e.key];
+ if(shift){e.preventDefault();pan(...shift)}
+ if(e.key==='+'||e.key==='=')scaleBy(1);if(e.key==='-')scaleBy(-1);
+ if(e.key==='Escape')placing(false)
+};
+window.addEventListener('resize',fitMap);
+function selectCampus(s){
+ active=s;rail();focusPoint(coords[s.id],Math.max(14,zoom))
+}
+function rail(){
+ const r=$('rail');r.scrollTop=0;r.classList.remove('expanded');$('expandRail').textContent='Expand';
+ $('resultCount').innerHTML=active?'<button id="toList">← Results</button>':`${visible.length} ${visible.length===1?'campus':'campuses'}`;
+ $('distanceNote').textContent=origin?'Straight miles from home · drive from Downtown':'Drive from Downtown · no traffic';
+ $('results').innerHTML=active?card(active):visible.map((s,i)=>`<button class="campusRow" data-focus="${s.id}"><i class="${s.degree==='Associate'?'two':''}">${i+1}</i><span>${s.name}<span>${s.degree} · ${origin?s.distance.toFixed(1)+' mi home · ':''}${s.time} min</span><span>${money(s.cost)} tuition + fees / yr</span></span></button>`).join('')||'<p class="box">No matches. Reset or widen your filters.</p>';
+ if(active)$('toList').onclick=$('fit').onclick
+}
+$('results').onclick=e=>{const b=e.target.closest('[data-focus]');if(b)selectCampus(visible.find(s=>s.id===+b.dataset.focus))};
+$('expandRail').onclick=()=>{$('expandRail').textContent=$('rail').classList.toggle('expanded')?'Shrink':'Expand'};
+$('allCards').onclick=()=>$('belowMap').scrollIntoView();
+$('backMap').onclick=()=>document.querySelector('nav').scrollIntoView();
+$('filterBtn').onclick=()=>$('filterDialog').showModal();
+$('applyFilters').onclick=()=>$('filterDialog').close();
 function render(){
  const k=val('sort'),desc=['grad','earn','admit'].includes(k),basis=val('basis');
- const list=schools.filter(s=>s.time<=+val('drive')&&['degree','sector','ac'].every(f=>!val(f)||val(f)===s[f])&&(!val('field')||s.fields.split(',').includes(val('field')))&&s.grad>=+val('grad')&&(!val('cap')||(s[basis]!=null&&s[basis]<=+val('cap')))&&(!val('home')||(val('home')==='1'?!s.risk:s.policy.startsWith('Family')))&&match(s.name+' '+s.area+' '+s.note,val('q'))).sort((a,b)=>a[k]==null?b[k]==null?0:1:b[k]==null?-1:(a[k]-b[k])*(desc?-1:1));
+ const list=schools.filter(s=>(!origin||!val('radius')||s.distance<=+val('radius'))&&s.time<=+val('drive')&&['degree','sector','ac'].every(f=>!val(f)||val(f)===s[f])&&(!val('field')||s.fields.split(',').includes(val('field')))&&s.grad>=+val('grad')&&(!val('cap')||(s[basis]!=null&&s[basis]<=+val('cap')))&&(!val('home')||(val('home')==='1'?!s.risk:s.policy.startsWith('Family')))&&match(s.name+' '+s.area+' '+s.note,val('q'))).sort((a,b)=>a[k]==null?b[k]==null?0:1:b[k]==null?-1:(a[k]-b[k])*(desc?-1:1));
+ visible=list;if(!visible.includes(active))active=null;
+ $('applyFilters').textContent=`Show results (${list.length})`;
+ rail();if(!active)fitMap();else paint();
  $('found').textContent=list.length===1?'1 route · '+list[0].name:`${list.length} routes · ${list.filter(s=>s.degree==='Bachelor').length} bachelor’s · ${list.filter(s=>s.degree==='Associate').length} associate`;
  $('schools').innerHTML=!list.length?'No matches. Try a wider drive or remove the price cap.':compact?table(list):`<div class="grid">${list.map(card).join('')}</div>`;
 }
-$('filters').oninput=render;$('clear').onclick=()=>{$('filters').reset();render()};$('view').onclick=()=>{compact=!compact;$('view').textContent=compact?'Show cards':'Compact table';render()}
+$('q').oninput=$('filters').oninput=()=>{active=null;render()};
+$('resetDialog').onclick=$('clear').onclick=()=>{$('filters').reset();$('q').value='';active=null;homeDistances();render()};
+$('view').onclick=()=>{compact=!compact;$('view').textContent=compact?'Show cards':'Compact table';render()}
 let campus=0;
 const opts=['aq','type','focus','when','gpa','status','rule'];
 function reset(){campus=0;opts.forEach(k=>$(k).value='');funds()}
@@ -345,7 +637,7 @@ document.addEventListener('click',e=>{
  if(e.target.dataset.schoolView){
   const target=schools.find(s=>s.id===+e.target.dataset.schoolView);
   $('filters').reset();$('q').value=target.name+' '+target.area;
-  compact=false;$('view').textContent='Compact table';render();page(1);$('found').scrollIntoView()
+  compact=false;$('view').textContent='Compact table';render();page(1);selectCampus(target)
  }
 })
 const labels=['Annual tuition + fees','Annual grants + scholarships','Other annual costs incl. housing/books','Round-trip travel + parking per day','Campus days per year'];
