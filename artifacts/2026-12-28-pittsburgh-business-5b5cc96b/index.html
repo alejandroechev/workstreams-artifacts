@@ -32,6 +32,20 @@ article details{margin:8px 0;border-top:1px solid #d5deda;padding-top:10px}summa
 @media(max-width:950px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}header svg{opacity:.2}}
 @media(max-width:640px){.grid,.row{grid-template-columns:1fr}.filters{grid-template-columns:1fr 1fr;padding:10px;gap:9px}nav button{flex:1 0 44%;font-size:14px}header{padding:23px 0 15px}.box,article,.note{padding:14px}h2{font-size:29px}header svg{width:90%;opacity:.14}.filters select{padding:9px 4px}small{font-size:11px}}
 @media print{nav,button,.filters,svg{display:none}.grid{display:block}article{break-inside:avoid;margin-bottom:10px}header,header p{color:#132f38;background:white}}
+#welcome{max-width:880px;margin:38px auto}
+#welcome h2{font-size:clamp(32px,4vw,46px);margin-top:8px}
+#paths{margin:24px 0 16px}
+#paths button{text-align:left;padding:20px;border-radius:14px;font-size:18px}
+#paths span{display:block;font-weight:400;font-size:15px;margin-top:6px}
+#paths b{display:block;color:#137065;font-size:13px;margin-bottom:12px}
+#paths button:hover b,#paths button[aria-pressed=true] b{color:#ffdb88}
+#sample h3{margin-top:6px}
+#sample .row{margin:14px 0}
+#sample article{border-top-color:#e6b24a}
+#sample button{margin-top:auto}
+#startAid{background:#e4ece8;padding:16px;border-radius:12px}
+@media(max-width:950px){#paths{grid-template-columns:1fr}#paths button{padding:14px}#paths b{display:inline;margin-right:12px}#paths span{margin:0 0 0 30px}#welcome{margin:20px auto}}
+@media(max-width:640px){nav button:first-child{flex-basis:100%}}
 </style>
 <header>
 <svg viewBox="0 0 640 260" aria-hidden="true" fill="none" stroke="#fdc956" stroke-width="4">
@@ -40,13 +54,27 @@ article details{margin:8px 0;border-top:1px solid #d5deda;padding-top:10px}summa
 </svg>
 <div class="wrap"><div class="cap">Class of 2028 &nbsp; / &nbsp; Fall 2028 college entry</div>
 <h1>Business degrees<br>near Pittsburgh</h1>
-<p>Compare the drive, the degree and the bill. Find funding for a four-year start or a transfer from community college.</p></div>
+<p>There’s no need to pick a major today. Start with something you’d enjoy trying.</p></div>
 </header>
 <main>
-<nav aria-label="Guide sections"><button class="active">Colleges</button><button>Scholarships</button><button id="count">Compare (0)</button><button>How to choose</button></nav>
-<section>
+<nav aria-label="Guide sections"><button class="active" aria-pressed="true">Start here</button><button>Colleges</button><button>Scholarships</button><button id="count">Compare (0)</button><button>How to choose</button></nav>
+<section id="welcome">
+<div class="cap">A five-minute first look</div>
+<h2>What sounds interesting?</h2>
+<p>Pick one to meet two nearby schools. You can try another anytime.</p>
+<div class="grid" id="paths">
+<button aria-pressed="false"><b>01</b>Promote a concert<span>Who would go, and how would you reach them?</span></button>
+<button aria-pressed="false"><b>02</b>Make a business profitable<span>What would you charge for a pair of sneakers?</span></button>
+<button aria-pressed="false"><b>03</b>I’m still figuring it out<span>What are two different ways to start college?</span></button>
+</div>
+<div id="sample" aria-live="polite"></div>
+<div id="startAid"><b>One small step for this year</b>
+<p>Find three colleges you’re curious about. Save them on <a href="https://bigfuture.collegeboard.org/pay-for-college/bigfuture-scholarships-2028">BigFuture</a> by June 30, 2027, for a chance at a scholarship. Saving them here doesn’t enter the drawing.</p>
+<button id="early">Explore two junior programs</button></div>
+</section>
+<section hidden>
 <div class="note"><b>11th grade now · Graduate spring 2028 · Start college fall 2028</b>
-<p>Check the $25,000 Horatio Alger National Scholarship by March 1, 2027, and add three colleges to BigFuture by June 30. The current Equitable and GE-Reagan deadlines are for seniors, not juniors.</p>
+<p>Try one campus visit this spring. Ask a student which class made business feel real. When you’re ready, open the plan below.</p>
 <button id="junior">See junior opportunities</button></div>
 <details class="extra"><summary>18-month plan: what to do each semester</summary>
 <p><b>Winter 2026–27:</b> Ask the counselor to check Pittsburgh Promise enrollment, address and attendance history from day one of grade 9. <a href="https://pittsburghpromise.org/the-scholarship/eligibility/">2028 is the final eligible class.</a> Record weighted and unweighted GPAs. Request recommendations and fall grades for junior applications.</p>
@@ -76,7 +104,10 @@ article details{margin:8px 0;border-top:1px solid #d5deda;padding-top:10px}summa
 <section hidden>
 <h2>Scholarships &amp; grants</h2>
 <p>Start with junior opportunities. Summer programs and advising are separate from college money. Senior-year examples show earlier cycles, not confirmed fall 2028 offers. Save leads on this device.</p>
-<div class="note"><b>Heritage and residency are different tests.</b> For Hispanic heritage, look at PMAHCC, HACER and HSF. For Pittsburgh Promise, check the full high school history. For state aid, verify domicile. Having a Pittsburgh mailing address alone does not settle either question.</div>
+<details class="extra"><summary>How citizenship, residency and heritage affect aid</summary>
+<p>Use the status you actually hold when answering an application. A pending citizenship application is not citizenship. If your status changes, ask the sponsor and aid office when proof is required and how to update your file.</p>
+<p>Permanent residents and some other <a href="https://studentaid.gov/understand-aid/eligibility/requirements/non-us-citizens">eligible noncitizens</a> can qualify for federal aid without waiting for citizenship. DACA alone does not qualify for federal aid, even when a private scholarship accepts it. Verify <a href="https://www.pheaa.org/grants/state-grant-program/prepare">PA State Grant rules</a> separately.</p>
+<p>For Pittsburgh Promise, check school and address history since ninth grade and ask about required aid forms. For heritage awards, check the sponsor’s ancestry and service rules separately. “Verify” means the citizenship rule is not established here, not that everyone qualifies.</p></details>
 <div class="filters">
 <label>Search awards<input id="aq" placeholder="Name, college, Pell…"></label>
 <label>Source<select id="type"><option value="">All sources</option><option>Campus</option><option>Local</option><option>National</option><option>Government</option></select></label>
@@ -84,6 +115,7 @@ article details{margin:8px 0;border-top:1px solid #d5deda;padding-top:10px}summa
 <label>When to act<select id="when"><option value="">All stages</option><option>Junior year</option><option>Senior year</option><option>In college</option></select></label>
 <label>GPA screen<input id="gpa" type="number" min="0" max="5" step=".01" placeholder="Optional"></label>
 <label>Tracker<select id="status"><option value="">All</option><option>Saved</option><option>Submitted</option><option>Not started</option></select></label>
+<label>Citizenship rule<select id="rule"><option value="">Show all</option><option value="exclude">Hide citizen-only</option><option value="open">US school route</option><option value="resident">Permanent residents included</option><option value="citizen">US citizen only</option><option value="check">Verify with sponsor</option></select></label>
 </div>
 <p class="muted">GPA hides only known higher minimums, not unknowns or awards with multiple tiers. Check weighted vs. unweighted rules. Recheck age limits at application, especially HACER (under 21 in the earlier cycle). No information is sent to schools.</p>
 <div class="bar"><b id="hits" aria-live="polite"></b><button id="resetAid">Clear award filters</button></div>
@@ -108,7 +140,7 @@ article details{margin:8px 0;border-top:1px solid #d5deda;padding-top:10px}summa
 <p><b>Special interests:</b> compare RMU and Duquesne for accounting, Pitt and CMU for quantitative careers, Chatham for international business with language study, Point Park for entertainment and sport. For accounting, ask how the program meets current PA CPA education requirements. For marketing, ask to see client projects. For finance, ask for internship employers, paid placements and median salary by major.</p>
 <p><b>Before depositing:</b> request an eight-semester plan, the most recent placement report with response rate, parking waitlist and cost, evening course access, written commuter approval and renewal rules. Test the trip at 8 am and 5 pm, including parking and walking. A 45-minute drive each way, four days for 30 weeks, costs 180 hours a year.</p></div>
 <div class="box"><h3>Funding checklist for domestic applicants</h3>
-<p><b>1. Prepare now, file senior year.</b> U.S. citizens generally use the domestic aid route regardless of birthplace. Being 18 does not itself make a student independent. For fall 2028, use the <a href="https://studentaid.gov/apply-for-aid/fafsa/filling-out">2028–29 FAFSA</a> when available, not 2027–28. Save 2026 tax records under the usual prior-prior-year rule; confirm the tax year on the released form. Each required contributor uses their own account and consents, including parents abroad or without an SSN. Follow the form for foreign returns and USD conversion. Ask for a professional judgment review if circumstances changed.</p>
+<p><b>1. Prepare now, file senior year.</b> Check <a href="https://studentaid.gov/understand-aid/eligibility/requirements/non-us-citizens">federal aid eligibility</a> before ruling out aid: a green card can qualify without citizenship. Being 18 does not itself make a student independent. For fall 2028, use the <a href="https://studentaid.gov/apply-for-aid/fafsa/filling-out">2028–29 FAFSA</a> when available, not 2027–28. Save 2026 tax records under the usual prior-prior-year rule; confirm the tax year on the released form. Each required contributor uses their own account and consents, including parents abroad or without an SSN. Follow the form for foreign returns and USD conversion. Ask for a professional judgment review if circumstances changed.</p>
 <p><b>2. Prove the right residency.</b> For age 18+, <a href="https://www.pheaa.org/grants/state-grant-program/state-grant-faq.shtml">PHEAA</a> generally requires 12 consecutive months in PA before the applicable filing deadline; time in PA for college may not count. Institutional PA tuition, county tuition and Promise have different tests. Gather lease, school attendance history and residency documentation. Request official transcripts, English translations and an explanation of foreign grading scales if applicable; do not convert grades yourself.</p>
 <p><b>3. Prepare once.</b> Gather transcript, admissions letters, FAFSA Submission Summary, activities with dates and hours, service examples, recommender and a short financial-need statement. Tailor each essay. PMAHCC asks about an influential text; HACER values community impact. Ask the counselor about school-specific awards, employer and union benefits and <a href="https://latinocommunitycenter.org/">Latino Community Center</a> support.</p>
 <p><b>4. Compare equivalent offers.</b> Use each school's <a href="https://collegecost.ed.gov/net-price">net price calculator</a> with living-at-home selected. Ask whether outside money replaces loans or grants, what GPA and credits renew aid, whether aid follows a campus change, and whether fees, differential tuition, books or housing remain. A last-dollar guarantee fills a gap; do not add the guarantee to other grants. Exclude loans and work-study from discounts.</p></div>
@@ -159,15 +191,25 @@ school(203456,'Kent State East Liverpool','Ohio · fringe',63,40,17960,null,21,n
 school(215798,'Saint Vincent','Latrobe · fringe',65,42,43696,23122,69,62,73584,71363,84478,'Check scope','Accounting,Finance,Marketing,Management,International','Benedictine campus. Consider only if the eastern route works; ask for commuter terms for Bearcat Advantage.','www.stvincent.edu/admission-aid/financial-aid/index.html')
 school(216038,'Slippery Rock','Butler County · fringe',68,53,10906,19972,67,71,56810,63186,62805,'AACSB','Accounting,Finance,Management,Marketing','Public AACSB alternative mostly for a northern starting point. Check the housing requirement and business scholarship list.','www.aacsb.edu/accredited/s/slippery-rock-university')
 const awards=[];
+const rules={
+ citizen:['US citizen only','Horatio Alger National Scholarship','Horatio Alger · senior route','GE-Reagan Foundation'],
+ open:['US school route · no citizenship test listed','BigFuture · Class of 2028','QuestBridge College Prep Scholars'],
+ resident:['US citizens & permanent residents','CMU Pre-College Summer Session','Carnegie Mellon Pathway','Penn State Commonwealth Award','Pitt Greensburg competition'],
+ broader:['US citizens, permanent residents or DACA','HSF Youth Leadership Institute','Hispanic Scholarship Fund','LULAC National Scholarship Fund'],
+ hacer:['US citizen, legal US resident or DREAMer/DACA','McDonald’s HACER'],
+ federal:['US citizens or eligible noncitizens','Federal Pell Grant','Federal Supplemental Educational Opportunity Grant','Pitt Pell Plus'],
+ check:['Citizenship rule · verify with sponsor']
+};
 function aid(name,type,focus,when,date,amount,gpa,body,url,ids=[],more=''){
  const stage=when==='Junior'?'Junior year':when==='Later'?'In college':'Senior year';
- awards.push({name,type,focus,when,stage,date,amount,gpa,body,url,ids,more})
+ const rule=Object.keys(rules).find(k=>rules[k].includes(name))||'check';
+ awards.push({name,type,focus,when,stage,date,amount,gpa,body,url,ids,more,rule})
 }
 const pf='pittsburghfoundation.org/scholarship/',pitt=[215293,215275];
-aid('Horatio Alger National Scholarship','National','Need,Merit,Two-year','Junior','Mar 1, 2027 · noon ET','$25,000 · 105 awards',2.5,'Full-time US high school junior, US citizen, 2.5+ GPA, family adjusted gross income ≤$100,000, financial need, activities, service and adversity overcome. Pursue a nonprofit US bachelor’s immediately after graduation; a two-year start is allowed. Request fall transcript, income verification, counselor and unrelated adult over 21 now. Submit early; toolkit lists March 5 for supporting forms.','horatioalger.org/scholarships-and-services/undergraduate-scholarships/',[],'horatioalger.org/scholarship-toolkit/')
+aid('Horatio Alger National Scholarship','National','Need,Merit,Two-year','Junior','Mar 1, 2027 · noon ET','$25,000 · 105 awards',2.5,'Permanent residence alone is not sufficient. Do not count on this award while citizenship is pending. Check with the sponsor if timing changes. Full-time US high school junior, 2.5+ GPA, family adjusted gross income ≤$100,000, financial need, activities, service and adversity overcome. A two-year start toward a bachelor’s is allowed. Request fall transcript, income verification, counselor and unrelated adult over 21.','horatioalger.org/scholarships-and-services/undergraduate-scholarships/',[],'horatioalger.org/undergraduate-applicant-faq/')
 aid('BigFuture · Class of 2028','National','Two-year','Junior','Jun 30, 2027 · college list','$500 or $40,000 drawings',0,'Use the College Board dashboard. Eligible US students graduating in 2028 can add three colleges by June 30 and three careers by November 30, 2027. Additional steps open July 1 and October 1. Check the class-year eligibility date in the rules. Drawings are not guaranteed aid.','bigfuture.collegeboard.org/pay-for-college/bigfuture-scholarships-2028',[],'bigfuture.collegeboard.org/pay-for-college/bigfuture-scholarships/official-rules-class-2028')
 aid('CMU Pre-College Summer Session','Campus','Need','Junior','Feb 1, 2027 · scholarship deadline','Summer program aid only',0,'Rising senior, age 16+ by June 26. Request need-based scholarship in the application. US citizens eligible. Allegheny County family residence can qualify for commuting. One commuter course lists at $7,668 before aid: verify funding and credit transfer before committing. Not a Tepper admission or degree scholarship.','www.cmu.edu/pre-college/cost-financial-aid/',[211440],'www.cmu.edu/pre-college/academic-programs/summer-session.html')
-aid('HSF Youth Leadership Institute','National','Heritage,Merit','Junior','Check 2027 application window','Free preparation · not cash',3,'For high-achieving Latino juniors. Published criteria specify unweighted GPA above 3.0, not exactly 3.0. Check the current age, format and participation rules. Workshops and mentoring help prepare for college and aid applications. The separate HSF Scholar award comes later.','www.hsf.net/youth-leadership-institute')
+aid('HSF Youth Leadership Institute','National','Heritage,Merit','Junior','Check 2027 application window','Free preparation · not cash',3,'Hispanic heritage, junior at a US or territory high school, unweighted GPA above 3.0 and a full-time US public or nonprofit four-year plan. Check the myHSF junior dashboard for mentoring and workshops. The separate HSF Scholar award comes later.','www.hsf.net/youth-leadership-institute')
 aid('QuestBridge College Prep Scholars','National','Need,Merit','Junior','Watch for spring 2027 dates','College preparation · not tuition',0,'High-achieving juniors with limited financial resources. A typical family of four earns under $65k with minimal assets, not a hard cutoff. Prepare grades and household information. This is not the senior-year College Match or a guarantee of a local placement.','www.questbridge.org/apply-to-college/programs/college-prep-scholars-program/apply')
 aid('Pennsylvania Free Enterprise Week','Local','Business','Junior','Summer 2027 · first come, first served','Business experience · not tuition',0,'Ask a high school representative for a recommendation now. PA students finishing junior year can try running a simulated business during one residential week in June or July. Outside the daily commute area; confirm travel, fees, sponsorship and age restrictions before registering.','www.pfew.org/pfew-faqs')
 aid('Equitable Excellence','National','Merit,Two-year','Dated','Dec 30, 2026 · 4 pm ET','$5,000/yr · up to $20,000',2.5,'US public high school senior, 2.5+, full-time US two- or four-year plan. Show how you encourage peers to pursue education. Publicity release and workshops required; check employee-family exclusions. Renew with progress.','scholarshipamerica.org/scholarship/equitableexcellence/')
@@ -227,8 +269,24 @@ function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch{} $('co
 const selected=s=>data.selected.includes(s.id),toggle=s=>`<button data-id="${s.id}" aria-pressed="${selected(s)}">${selected(s)?'Remove':'Compare'}</button>`;
 const tag=(s,r=false)=>`<span class="tag ${r?'risk':''}">${s}</span>`;
 const nav=[...document.querySelectorAll('nav button')];
-function page(i){document.querySelectorAll('main>section').forEach((s,j)=>{s.hidden=i!==j;nav[j].classList.toggle('active',i===j);nav[j].setAttribute('aria-pressed',i===j)});if(i===2)compare();document.querySelector('nav').scrollIntoView()}
+function page(i){document.querySelectorAll('main>section').forEach((s,j)=>{s.hidden=i!==j;nav[j].classList.toggle('active',i===j);nav[j].setAttribute('aria-pressed',i===j)});if(nav[i].id==='count')compare();nav[i].focus({preventScroll:true});document.querySelector('nav').scrollIntoView()}
 nav.forEach((b,i)=>b.onclick=()=>page(i));
+const paths=[
+ ['Marketing or event management?','Would you rather design the campaign or run the event?',[[215442,'Explore the business behind music, sports and live events.'],[214786,'Try management and marketing together, or use analytics to see what sells.']]],
+ ['Finance or accounting?','Would you rather decide what to invest in next or track where the money went?',[[215293,'Explore finance and ask how students find their first internship.'],[215655,'Try accounting or financial planning. Ask what a real client project looks like.']]],
+ ['Two ways to get a bachelor’s degree','Would you rather start small and transfer, or stay at one campus all four years?',[[210605,'Start with a two-year business degree. Ask an advisor which courses will transfer to Pitt.'],[214786,'Start and finish a four-year business degree here. You can explore several subjects before specializing.']]]
+];
+const pathButtons=[...document.querySelectorAll('#paths button')];
+function preview(i){
+ const [title,prompt,pair]=paths[i];
+ pathButtons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+ $('sample').innerHTML=`<div class="box"><h3>${title}</h3>${prompt}<div class="row">${pair.map(([id,text])=>{
+  const s=schools.find(x=>x.id===id);
+  return `<article><small>${s.area} · ${s.time<5?'Under 5':s.time} min</small><h3>${s.name}</h3><p>${text}</p><button data-school-view="${id}">Explore ${s.name}</button></article>`
+ }).join('')}</div><p class="muted">Example schools, not rankings. Drives are from Downtown without traffic. Pick one to explore or just save the question for a campus visit.</p></div>`;
+ $('sample').scrollIntoView({block:'nearest'})
+}
+pathButtons.forEach((b,i)=>b.onclick=()=>preview(i));
 const val=id=>$(id).value.trim(), match=(str,q)=>str.toLowerCase().includes(q.toLowerCase());
 for(const f of [...new Set(schools.flatMap(s=>s.fields.split(',')))].sort())$('field').add(new Option(f,f))
 function table(list){
@@ -251,14 +309,22 @@ let compact=false;
 function render(){
  const k=val('sort'),desc=['grad','earn','admit'].includes(k),basis=val('basis');
  const list=schools.filter(s=>s.time<=+val('drive')&&['degree','sector','ac'].every(f=>!val(f)||val(f)===s[f])&&(!val('field')||s.fields.split(',').includes(val('field')))&&s.grad>=+val('grad')&&(!val('cap')||(s[basis]!=null&&s[basis]<=+val('cap')))&&(!val('home')||(val('home')==='1'?!s.risk:s.policy.startsWith('Family')))&&match(s.name+' '+s.area+' '+s.note,val('q'))).sort((a,b)=>a[k]==null?b[k]==null?0:1:b[k]==null?-1:(a[k]-b[k])*(desc?-1:1));
- $('found').textContent=`${list.length} routes · ${list.filter(s=>s.degree==='Bachelor').length} bachelor’s · ${list.filter(s=>s.degree==='Associate').length} associate`;
+ $('found').textContent=list.length===1?'1 route · '+list[0].name:`${list.length} routes · ${list.filter(s=>s.degree==='Bachelor').length} bachelor’s · ${list.filter(s=>s.degree==='Associate').length} associate`;
  $('schools').innerHTML=!list.length?'No matches. Try a wider drive or remove the price cap.':compact?table(list):`<div class="grid">${list.map(card).join('')}</div>`;
 }
 $('filters').oninput=render;$('clear').onclick=()=>{$('filters').reset();render()};$('view').onclick=()=>{compact=!compact;$('view').textContent=compact?'Show cards':'Compact table';render()}
 let campus=0;
-const opts=['aq','type','focus','when','gpa','status'];
+const opts=['aq','type','focus','when','gpa','status','rule'];
 function reset(){campus=0;opts.forEach(k=>$(k).value='');funds()}
-$('junior').onclick=()=>{reset();$('when').value='Junior year';funds();page(1)}
+function junior(rule){reset();$('when').value='Junior year';$('rule').value=rule;funds();page(2)}
+$('junior').onclick=()=>junior('exclude');
+$('early').onclick=()=>junior('open');
+function matchesRule(a){
+ const r=val('rule');
+ if(r==='exclude')return a.rule!=='citizen';
+ if(r==='resident')return ['resident','broader','hacer','federal'].includes(a.rule);
+ return !r||r===a.rule
+}
 function timing(a){
  if(a.when==='Junior'||a.when==='Confirmed')return tag(a.date,true);
  if(a.when==='Later')return tag('After enrollment · recheck rules');
@@ -266,16 +332,21 @@ function timing(a){
  return tag(period)+'<details><summary>Earlier timing, not a 2028 deadline</summary><p>'+a.date+'</p></details>'
 }
 function funds(){
- const list=awards.filter(a=>(!campus||a.ids.includes(campus))&&match([a.name,a.body,a.focus,a.date,a.amount].join(' '),val('aq'))&&(!val('type')||a.type===val('type'))&&a.focus.includes(val('focus'))&&(!val('when')||a.stage===val('when'))&&(!val('gpa')||a.gpa<=+val('gpa')&&!(a.name==='HSF Youth Leadership Institute'&&+val('gpa')===3))&&(!val('status')||val('status')===(data.track[a.name]||'Not started')));
+ const list=awards.filter(a=>matchesRule(a)&&(!campus||a.ids.includes(campus))&&match([a.name,a.body,a.focus,a.date,a.amount].join(' '),val('aq'))&&(!val('type')||a.type===val('type'))&&a.focus.includes(val('focus'))&&(!val('when')||a.stage===val('when'))&&(!val('gpa')||a.gpa<=+val('gpa')&&!(a.name==='HSF Youth Leadership Institute'&&+val('gpa')===3))&&(!val('status')||val('status')===(data.track[a.name]||'Not started')));
  $('hits').textContent=`${list.length} of ${awards.length} funding leads`+(campus?' · '+schools.find(s=>s.id===campus).name+' only':'');
- $('awards').innerHTML=list.map(a=>`<article class="${a.when==='Junior'?'warn':''}"><small>${a.type} · ${a.stage}</small><h3>${a.name}</h3><div>${timing(a)}</div>${a.when==='Junior'||a.when==='Confirmed'?'':'<small>Prior terms · not a 2028 quote</small>'}<div class="money">${a.amount}</div><p>${a.body}</p><div class="foot"><div class="links">${link(a.url,'Official details / apply')}${a.more?link(a.more,'Additional rules'):''}</div><label>Application status<select data-track="${awards.indexOf(a)}">${['Not started','Saved','Submitted'].map(t=>`<option ${data.track[a.name]===t?'selected':''}>${t}</option>`).join('')}</select></label></div></article>`).join('')||'No matches. Clear award filters to see all opportunities.'
+ $('awards').innerHTML=list.map(a=>`<article class="${a.when==='Junior'?'warn':''}"><small>${a.type} · ${a.stage}</small><h3>${a.name}</h3><div>${tag(rules[a.rule][0],a.rule==='citizen')}${timing(a)}</div>${a.when==='Junior'||a.when==='Confirmed'?'':'<small>Prior terms · not a 2028 quote</small>'}<div class="money">${a.amount}</div><p>${a.body}</p><div class="foot"><div class="links">${link(a.url,'Official details / apply')}${a.more?link(a.more,'Additional rules'):''}</div><label>Application status<select data-track="${awards.indexOf(a)}">${['Not started','Saved','Submitted'].map(t=>`<option ${data.track[a.name]===t?'selected':''}>${t}</option>`).join('')}</select></label></div></article>`).join('')||'No matches. Clear award filters to see all opportunities.'
 }
 opts.forEach(k=>$(k).oninput=()=>{campus=0;funds()});$('resetAid').onclick=reset;
 $('awards').onchange=e=>{if(e.target.dataset.track!=null){data.track[awards[e.target.dataset.track].name]=e.target.value;save();if(val('status'))funds()}}
 document.addEventListener('click',e=>{
  const id=+e.target.dataset.id,aidId=+e.target.dataset.aid;
  if(id){if(data.selected.includes(id))data.selected=data.selected.filter(x=>x!==id);else data.selected.push(id);save();render();compare()}
- if(aidId){reset();campus=aidId;funds();page(1)}
+ if(aidId){reset();campus=aidId;funds();page(2)}
+ if(e.target.dataset.schoolView){
+  const target=schools.find(s=>s.id===+e.target.dataset.schoolView);
+  $('filters').reset();$('q').value=target.name+' '+target.area;
+  compact=false;$('view').textContent='Compact table';render();page(1);$('found').scrollIntoView()
+ }
 })
 const labels=['Annual tuition + fees','Annual grants + scholarships','Other annual costs incl. housing/books','Round-trip travel + parking per day','Campus days per year'];
 function compare(){
