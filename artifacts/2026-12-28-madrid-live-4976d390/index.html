@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Madrid Live | Concerts, February 12–22, 2027</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f5ec;color:#201f29;font:16px/1.45 system-ui,sans-serif}
+main{width:min(1100px,93%);margin:auto;padding:24px 0 60px}
+header{background:#26223b;color:#fff9e9;position:relative;overflow:hidden;padding:clamp(20px,4vw,48px);border-radius:20px}
+header:before{content:"";position:absolute;right:-7%;top:-48%;width:49%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#26223b 1%,#ffc35a 1% 14%,transparent 14%),repeating-radial-gradient(circle,#ff725b 0 2px,transparent 3px 7px)}
+header>*{position:relative;width:fit-content;background:#26223b}
+h1{font:900 clamp(43px,8vw,100px)/1 Arial,sans-serif;letter-spacing:-.078em;margin:14px 0}
+h1 i{color:#ff806b}b,small,time{font:700 14px/1.4 ui-monospace,monospace}
+header b{color:#ffd382;letter-spacing:.12em}
+nav,.filters,.summary{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:18px 0}
+button,input,select{font:inherit;color:inherit;background:#fffdf7;border:1px solid #cac6bd;border-radius:10px;padding:10px 14px;min-height:44px;min-width:0}
+button,select{cursor:pointer}button:hover,a:hover{color:#ae321f}
+button[aria-pressed=true]{background:#26223b;color:white}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #1272bf;outline-offset:2px}
+#saved,.summary button{margin-left:auto}input{flex:1 1 280px}select{flex:1}
+.summary{font-size:14px;color:#585561}.summary button{background:none;border:0;text-decoration:underline}
+#month{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;margin-bottom:24px}
+#month[hidden]{display:none}
+#month span{padding:9px 0;color:#78737a}
+#month button{padding:7px 0;font-weight:bold;background:#ffdfad;border-color:transparent;font-size:19px}
+#month button[aria-pressed=true]{background:#ae321f}
+#month small{display:block;font-size:12px;font-weight:500}
+#month button:disabled{background:#ebe7de;color:#777;cursor:default}
+h2{display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid;padding:10px 0;margin:18px 0 0;font-size:22px;letter-spacing:-.04em}
+article{display:grid;grid-template-columns:70px 1fr 24% 105px 46px;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid #d8d4cb}
+article strong{font-size:18px;letter-spacing:-.025em}
+article small{display:block;color:#81501b;margin-top:3px;font-size:12px}
+article span,footer{color:#605b67;font-size:14px}
+a{color:#514681;text-underline-offset:4px;font-size:14px}
+article button{font-size:22px;padding:4px}
+article button[aria-pressed=true]{background:#ffdb92;color:#442635}
+footer{padding:30px 0}#empty{padding:30px;text-align:center}
+@media(max-width:680px){
+main{padding-top:12px}header:before{width:62%;right:-24%;top:-12%}
+header b{font-size:11px}header div{font-size:14px}
+nav button,select{padding:9px;font-size:14px}input{flex-basis:100%}
+article{grid-template-columns:49px 1fr 44px;gap:5px 10px;align-items:start}
+article span,article a{grid-column:2}article button{grid-column:3;grid-row:1/3}
+article strong{font-size:16px}time{padding-top:3px;font-size:13px}
+#month{gap:3px}#month small{font-size:11px}h2{font-size:20px}
+}
+</style>
+<main>
+<header><b>12 — 22 FEBRUARY 2027</b><h1>Madrid <i>Live</i></h1><div>11 days of music · Madrid, Spain</div></header>
+<nav aria-label="Concert views"><button id="list" aria-pressed="true">List</button><button id="calendar" aria-pressed="false">Calendar</button><button id="saved" aria-pressed="false">★ Saved</button></nav>
+<div class="filters">
+<input id="query" type="search" aria-label="Search shows" placeholder="Artist, venue or keyword">
+<select id="genre" aria-label="Genre"><option value="">All genres</option></select>
+<select id="date" aria-label="Date"><option value="">All dates</option></select>
+</div>
+<div class="summary"><span id="count" role="status"></span><button id="reset">Clear filters</button></div>
+<section id="month" aria-label="February 2027" hidden></section>
+<div id="results"></div>
+<footer>Madrid local time (CET). TBC means the start time was not verified. Listings checked 28 December 2026; confirm times and availability with the venue. Source links may open a shared calendar. Stars are saved in this browser when storage is available. Multiple showtimes are listed separately. Humanes and Fuenlabrada are outside Madrid city.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const types={R:'Rock & indie',P:'Pop & song',C:'Classical & opera',J:'Jazz & soul',F:'Flamenco & roots',D:'Electronic',H:'Hip-hop',L:'Latin & reggae',T:'Tributes & film',S:'Family & stage'}
+const hall='Auditorio Nacional · '
+const rooms={A:hall+'Sinfónica',B:hall+'Cámara',M:'Movistar Arena',V:'Sala Villanos',E:'Teatro Albéniz',G:'Galileo Galilei',Z:'Teatro de la Zarzuela',X:'Teatro Monumental',Y:'La Sala · Movistar Arena',W:'Sala Wagon / LAB',U:'Paraninfo Complutense',I:'Basílica de San Miguel',O:'Palacio de Santoña',Q:'Four Seasons Madrid',K:'Teatro Bellas Artes',N:'Nuevo Teatro Alcalá'}
+const sources={
+i:'https://inverfest.com/programacion/',
+a:'https://auditorionacional.inaem.gob.es/es/programacion?start=2027-02-12&end=2027-02-22',
+b:'https://auditorionacional.inaem.gob.es/es/programacion?start=2027-02-12&end=2027-02-22&b_start:int=12',
+c:'https://performingartsatlas.com/classical-music-in-madrid-february-2027',
+m:'https://madridconcierto.com/agenda/febrero-2027/',
+e:'https://evntcentral.com/cities/es/madrid/february-2027',
+f:'https://berlincafe.es/programas/',
+o:'https://www.teatroreal.es/es/espectaculo/katia-kabanova',
+v:'https://static.rtve.es/resources/pdf/2/2/6/3/01781526413622.pdf',
+z:'https://teatrodelazarzuela.inaem.gob.es/temporada/lirica-2026-2027/los-gavilanes',
+j:'https://summummusic.com/evento/jethro-tull/',
+r:'https://www.resurrectionfest.es/en/route/sim-tour-2027/',
+t:'https://teatromadrid.com/espectaculo/sara-baras-infinita',
+u:'https://teatrodelazarzuela.inaem.gob.es/es/temporada/ambigu-2026-2027/zarzuelita-2026-2027',
+p:'https://teatrodelazarzuela.inaem.gob.es/temporada/ciclo-de-lied-2026-2027/julian-pregardien',
+d:'https://cndm.inaem.gob.es/lugar/museo-reina-sofia-a400-madrid',
+x:'https://www.entradas.com/event/jorge-vercillo-teatro-pavon-22248736/',
+l:'https://teatroeslava.com/conciertos/lori-meyers-en-madrid/',
+g:'https://www.movistararena.es/programacion/evento/alcal-norte/20-2-2027/20%3A30/informacion',
+h:'https://www.movistararena.es/programacion/evento/obk-vertigo-tour-35-aniversario/18-2-2027/20%3A00/informacion',
+k:'https://www.movistararena.es/programacion/evento/malm-040/19-2-2027/21%3A00',
+w:'https://www.movistararena.es/programacion/evento/sergio-dalma-tour-ritorno-a-via-dalma/21-2-2027/21%3A00/informacion'
+}
+const days=Array.from({length:11},(_,i)=>i+12)
+const label=d=>new Date(2027,1,d).toLocaleDateString('en-GB',{weekday:'short',month:'short',day:'numeric'})
+function link(key,d){
+ if(key==='s')return 'https://salirmadrid.es/conciertos-madrid-'+['viernes','sabado','domingo','lunes','martes','miercoles','jueves'][(d-12)%7]+'-'+d+'-febrero-2027'
+ return sources[key]||'https://www.songkick.com/metro-areas/28755-spain-madrid/february-2027?page='+(d>20||key==='3'?3:key==='1'?1:2)
+}
+const data=`12 1930 C a|Schubert Festival III · Kent Nagano & Spanish National Orchestra|A
+12 1930 T a|Morricone & Einaudi tribute|B
+12 1930 C v|RTVE Symphony B/10|X
+12,13 1930 C z|Los gavilanes|Z
+12 1930 P s|Pablo Romo · Club 77|G
+12 1930 R s|La Broma Negra + Belide|Sala UNI
+12 2000 F i|Martirio · Al Sur del Tango|E
+12 2000 R s|Pinpilinpussies|Sala B
+12 2000 R s|Sigilo + Regent Death + Antígona|Silikona
+12 2030 R i|Los Estanques|Y
+12 2100 R i|Standstill|La Riviera
+12 2100 R s|Jared James Nichols · Blues rock|V
+12 2100 P m|Michael Foster|Sala But
+12 2100 R s|Diagnóstico Binario|Moby Dick
+12 2100 T e|Siempre Héroes|Live Las Ventas
+12 2130 T s|La noche de los 80|Capitol
+12 2200 J e|Viktorija Pilatovic Quartet · Seven Letters|X
+12 2200 H e|YOSH|Clamores
+12 2200 P s|Sweet Mapache|Dime Que Me Quieres
+12 - P|DePedro|Canopy Castellana
+12 - P|El Último Vecino|El Sol
+12 - D 1|nimino|Mon Live
+12 - H|Guxo|Independance
+12 - P|Leonardo Dantés|Maravillas
+13 1200 C e|RTVE chamber recital|X
+13 1200 S s|Dr. Sapo · El Diferente|Sanpol
+13 1230 L s|Pepe y su Tumbao · Cuban brunch|Clamores
+13,20 1300 S s|Academia del Arte|Moby Dick
+13 1300 F e|Patricia Donn|Teatro Pavón
+13 1300 S s|Pim Pau|Teatro Fígaro
+13 1900 J s|The Soul Rovers Band|Moby Dick
+13 1900 R s|Lethargus + South Gate + Karku|Sala UNI
+13 1930 C a|Schubert Festival IV · Kent Nagano & Spanish National Orchestra|A
+13 1930 C a|Grupo Concertante Talía · Cuentos en concierto|B
+13,16,19,22 1930 C o|Janáček · Katia Kabanová|Teatro Real
+13 2000 P i|Sole Giménez|E
+13 2000 R s|Hamlet · 35th anniversary|W
+13 2030 P i|Paco Pecado|Y
+13 2100 P i|Laaza|V
+13 2100 R e|Los Negativos|El Sol
+13 2200 L s|Malifeta|Clamores
+13 2200 R s|Flores Carlota + Ruido Primate|Barracudas
+13 2230 P s|Marina Domínguez|Café La Palma
+13 2230 T a|Film Symphony Orchestra · HollyLove|A
+13 - C c|Ars Combinatoria · Baroque arias|San Ignacio de los Vascos
+13 - D|Blutengel + Psideralica|Mon Live
+13 - D m|ELYELLA|La Riviera
+13 - R|Los Nastys|Copérnico
+13 - P|Ferran Palau|Café Berlín
+14 1130 C a|Antonio Galera · Falla, Chopin, Granados & Debussy|B
+14 1200 C a|UPM · Rhapsody in Blue, Márquez & Bernstein|A
+14 1800 J s|Javier Malosetti & Mariano Díaz|Café Berlín
+14 1900 T i|Madrid Sinfónica · Amor de Cine|E
+14 1930 C a|Orquestra de la Comunitat Valenciana|A
+14 2000 J s|54 Ultra|Copérnico
+14 2030 J m|Jacob Banks|La Riviera
+15 1930 C a|ORCAM · Memoria de un mundo|A
+15 1930 C p|Julian Prégardien & Kristian Bezuidenhout|Z
+15 2000 R r|SiM · Japanese metal, ska & reggae|Mon Live
+16 1800 S e|Violinísticas|Arlequín Gran Vía
+16 1930 C a|Yulianna Avdeeva · Piano|A
+16 1930 C a|Benjamin Alard|B
+16 2000 R j|Jethro Tull|Teatro Lope de Vega
+16 2100 P s|Mía Berlín|El Sol
+16 2100 P s|De Vuelta · A Mano|G
+16 - R|It It Anita + Terrestre|Wurlitzer Ballroom
+17 1930 C b|Brahms Violin Concerto & Dvořák Symphony No. 7|A
+17 1930 C a|Tabea Zimmermann, Jean-Guihen Queyras & Javier Perianes|B
+17 2000 J s|O Kwarteto feat. Elif Sánchez|Café Berlín
+17 2000 P s|Techno Pop|N
+17,18 2000 T e|UNDERTALE · The Determination Symphony|Príncipe Pío
+17 2030 L m|Dread Mar I|La Riviera
+17 - L|Chúpame El Dedo|Siroco
+18 1930 C b|Madrid Symphony · Elim Chan|A
+18,19 1930 C v|RTVE Symphony · Ian Bousfield|X
+18 2000 P h|OBK · Vértigo 35th anniversary|M
+18 2000 F f|Antonio Serrano, Kaele Jiménez & Daniel “Melón” Jiménez · Flamenco jazz|Café Berlín
+18 2000 P s|Farga|Clamores
+18 2100 R l|Lori Meyers · Sold out|Teatro Eslava
+18 2100 H e|Hard GZ|The Lenovo Garage
+18,19,20 2100 P s|Mr. Kilombo|V
+18 2100 P s|El Niño de la Hipoteca vs Guiu Cortés|Jazzville
+18 2100 P s|Zendayah|Moby Dick
+18 2100 P s|Silvia Expósito|Libertad 8
+18 2100 P s|Roma Vargas|Dime Que Me Quieres
+18 - R m|Aiko el Grupo|La Riviera
+18 - D|NTO|Sala But
+18 - P|Lady Pepa|Espacio Alma
+19 1930 C b|Benjamin Alard|B
+19,20 1930 C b|Spanish National Orchestra · Dvořák Cello Concerto & Brahms|A
+19 2000 F i|Carlos de Jacoba & Ciutat · Flamenco meets electronica|E
+19 2000 R s|She Past Away · Darkwave|Copérnico
+19 2000 F s|Miguel Marcos|Café Berlín
+19,20 2030 F s|Diana Navarro|N
+19 2030 R m|almost monday|W
+19 2030 R s|Manny Calavera|Mon Live
+19,21 2030 P i|Gara Durán · Sold out|Sala But
+19 2100 P k|Malmö 040|M
+19 2100 R m|Las Petunias|La Riviera
+19 2100 P m|Ismael González|Sala Vesta
+19 2100 R s|Bartolini Fest|Wurlitzer Ballroom
+19 2100 F s|Flamenloop × Aroa Fernández|G
+19 2230 P s|Luna La Hara|G
+19 - R|Diamante Negro|El Sol
+19 - R|Memocracia|Clamores
+19 - H|Cecilio G|Uñas Chung Lee
+19 - J|Swing Machine Orchestra|X
+20 1200 C b|Lucie Žáková|A
+20 1230 S s|Yllana · Maestrissimo|Príncipe Pío
+20 1930 C b|Inmortal Bach|B
+20 2000 P i|Conchita|E
+20 2000 J f|Chano Domínguez & Trinidad Jiménez · Flamenco jazz|Café Berlín
+20 2000 R s|The Ancient Arrival + Vorttex + Dreem Ripper|Silikona
+20 2030 R g|Alcalá Norte|M
+20 2030 P s|Pez Mago|G
+20 2100 R i|Éxtasis|La Riviera
+20 2200 H 3|Poetas Puestos|Clamores
+20 2230 L f|Micromambo|Café Berlín
+20 - R s|Lagwagon · Skate punk|W
+20 - D m|Hivernacle × UNRELEASED · Arodes, Shimza, Liva K, Hardt Antoine, Fahlberg, Tim Engelhardt, Antâgonite, NIØM & Isa Roos|Live Las Ventas
+20 - D|Night in Athens + She Can't Afford Mascara|Hangar 48
+20 - R 3|Hijos de la Psicodelia|Wurlitzer Ballroom
+21 1130 C b|Spanish National Orchestra · Dvořák Cello Concerto & Brahms|A
+21 1130 C b|Camerata Musicalis · No public ticket sales|B
+21 1900 T i|Madrid Sinfónica · Harry Potter & Pirates of the Caribbean|E
+21 1930 C b|Jerusalem Quartet|B
+21 1930 C b|Filarmonía de Madrid · Danza Española|A
+21 2000 H i|Space Hammu|La Riviera
+21 2100 P w|Sergio Dalma|M
+21 - R|Hesse Kassel|Copérnico
+21 - R|The Monsters|Fun House
+22 1930 F d|Cuarteto Diotima & Arcángel · Strings and flamenco|Museo Reina Sofía · Auditorio 400
+22 2000 T s|El Sonido de Motown|N
+22 2030 L x|Jorge Vercillo|Teatro Pavón
+22 2100 T s|Eunice · Nina Simone tribute|G
+12,18,19 2000 F t|Sara Baras · Infinita|Teatro Gran Vía
+13,14,20,21 1730 F t|Sara Baras · Infinita|Teatro Gran Vía
+12,13,14,18,19,20,21 - S|WAH! · Dinner and music|IFEMA
+20,21 1030,1215 S u|Zarzuelita · Ages 0–5|Z
+12 1800 T c|Candlelight · Einaudi|U
+12 1830 C c|Candlelight · Vivaldi’s Four Seasons|I
+12 2000 T c|Candlelight · Linkin Park|U
+12 2030 C c|Candlelight · Mozart vs Beethoven|I
+13,20 1700,1900,2100 T c|Candlelight · Disney love songs|O
+13 1700,2100 T c|Candlelight · Joan Manuel Serrat|Ateneo de Madrid
+13 1900 T c|Candlelight · Bad Bunny|Ateneo de Madrid
+13 1830,2030 C c|Candlelight · Romantic classics|I
+14 1030,1215 S c|Candlelight Babies|Hotel Wellington
+14 1630,1830,2030 T c|Candlelight · Classic film love songs|Hotel Wellington
+14 1700,1900,2100 T c|Candlelight · Valentine’s special|O
+14 1900,2100 T c|Candlelight · Valentine’s special|Ateneo de Madrid
+14 1700,2100 T c|Candlelight · Queen & ABBA|K
+14 1900 T c|Candlelight · Pop classics|K
+19 1630,2030 T c|Candlelight · Michael Jackson|Q
+19 1830 T c|Candlelight · Metallica|Q
+20 1700,1900 T c|Candlelight · La Ley Innata|Q
+20 2100 T c|Candlelight · Queen|Q
+20 1900,2100 S c|Candlelight Ballet · Swan Lake|K
+21 1630,2030 T c|Candlelight · Peaky Blinders|Hotel Wellington
+21 1830 T c|Candlelight · Zarzuela highlights|Hotel Wellington
+21 1700,1900 T c|Candlelight · Elton John|K
+21 2100 T c|Candlelight · Einaudi|K
+13 - D|Fantasm|Fabrik · Humanes
+20 - D 3|150 anniversary · Headhunterz|Fabrik · Humanes
+13 2100 R i|Mala Gestión · Sold out|Casa de la Música · Fuenlabrada
+20 2100 H i|Juancho Marqués · Sold out|Casa de la Música · Fuenlabrada`
+const events=[]
+for(const row of data.split('\n')){
+ const [meta,name,room]=row.split('|')
+ const [dates,times,type,key]=meta.split(' ')
+ for(const d of dates.split(',').map(Number))for(const t of times.split(',')){
+  events.push({id:events.length,d,time:t==='-'?'TBC':t.slice(0,2)+':'+t.slice(2),type,name,venue:rooms[room]||room,url:link(key,d)})
+ }
+}
+events.sort((a,b)=>a.time.localeCompare(b.time))
+for(const [k,v] of Object.entries(types))$('genre').add(new Option(v,k))
+for(const d of days)$('date').add(new Option(label(d),d))
+let calendar=false,onlySaved=false,stars=new Set()
+const storageKey='madrid-live-4976d390'
+try{stars=new Set(JSON.parse(localStorage.getItem(storageKey)||'[]'))}catch{}
+const normalize=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'')
+function render(){
+ const day=Number($('date').value),term=normalize($('query').value.trim())
+ const matches=events.filter(e=>(!onlySaved||stars.has(e.id))&&(!$('genre').value||$('genre').value===e.type)&&normalize([e.name,e.venue,types[e.type]].join(' ')).includes(term))
+ const showing=matches.filter(e=>!day||e.d===day)
+ $('count').textContent=`${showing.length} of ${events.length} listings · ${day?label(day):'February 2027'}`
+ $('saved').textContent=`★ Saved (${stars.size})`
+ for(const [id,on] of Object.entries({calendar,list:!calendar,saved:onlySaved}))$(id).setAttribute('aria-pressed',on)
+ $('month').hidden=!calendar
+ $('month').innerHTML=['Mo','Tu','We','Th','Fr','Sa','Su'].map(s=>`<b>${s}</b>`).join('')
+ for(let d=1;d<=28;d++){
+  const n=matches.filter(e=>e.d===d).length
+  $('month').innerHTML+=days.includes(d)?`<button data-day="${d}" aria-label="${label(d)}, ${n} listings" aria-pressed="${day===d}" ${!n&&day!==d?'disabled':''}>${d}<small>${n} ♪</small></button>`:`<span>${d}</span>`
+ }
+ $('results').innerHTML=showing.length?'':'<p id="empty">No matching shows. Clear filters or star concerts in the list.</p>'
+ for(const d of days){
+  const rows=showing.filter(e=>e.d===d)
+  if(!rows.length)continue
+  $('results').innerHTML+=`<h2>${label(d)} <small>${rows.length} ♪</small></h2>`+rows.map(e=>`<article>
+   <time>${e.time}</time><div><strong>${e.name}</strong><small>${types[e.type]}</small></div>
+   <span>${e.venue}</span><a href="${e.url}" target="_blank" rel="noopener" aria-label="Source for ${e.name}">Source ↗</a>
+   <button data-id="${e.id}" aria-label="Save ${e.name} ${label(d)} ${e.time}" aria-pressed="${stars.has(e.id)}">${stars.has(e.id)?'★':'☆'}</button></article>`).join('')
+ }
+}
+$('calendar').onclick=()=>{calendar=true;render()}
+$('list').onclick=()=>{calendar=false;render()}
+$('saved').onclick=()=>{onlySaved=!onlySaved;render()}
+$('month').onclick=e=>{
+ const d=e.target.closest('button')?.dataset.day
+ if(!d)return
+ $('date').value=$('date').value===d?'':d
+ render()
+ document.querySelector(`[data-day="${d}"]`).focus({preventScroll:true})
+}
+$('results').onclick=e=>{
+ if(!e.target.matches('button'))return
+ const id=Number(e.target.dataset.id)
+ if(stars.has(id))stars.delete(id);else stars.add(id)
+ try{localStorage.setItem(storageKey,JSON.stringify([...stars]))}catch{}
+ render()
+ ;(document.querySelector(`[data-id="${id}"]`)||$('saved')).focus({preventScroll:true})
+}
+for(const id of ['genre','date','query'])$(id).oninput=render
+$('reset').onclick=()=>{onlySaved=false;$('genre').value=$('date').value=$('query').value='';render()}
+render()
+</script>
+</html>
