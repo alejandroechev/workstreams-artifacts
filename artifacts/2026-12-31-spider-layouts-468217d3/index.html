@@ -1,0 +1,140 @@
+<!doctype html>
+<!-- THROWAWAY — validates a hypothesis, not production code. -->
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#103c33">
+<title>Spider Layout Lab — Ten lanes, one screen</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#092d27;color:#fff9e8;font:16px/1.35 system-ui,sans-serif;color-scheme:dark}
+main{height:100vh;height:100dvh;display:grid;grid-template-rows:auto auto 1fr auto;gap:8px;max-width:1024px;margin:auto;padding:max(8px,env(safe-area-inset-top)) 10px max(9px,env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 35%,#24614b,#113e34 80%)}
+header,.controls,footer,.row{display:flex;align-items:center;gap:6px;justify-content:space-between}
+h1,h2{font:normal 1.6rem/1 Georgia,serif;margin:0}h1 span,.gold{color:#ffdb91}
+button,select{font:inherit;color:inherit;border:1px solid #709683;background:#174738;border-radius:9px;min-height:42px;padding:5px 9px;font-weight:600;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.5;cursor:default}button:focus-visible,select:focus-visible{outline:3px solid #ffdb91;outline-offset:1px}
+.controls{display:grid;grid-template-columns:1fr 1fr}select{width:100%;min-width:0;font-size:.91rem;background:#113a30}
+#table{min-height:0;display:grid;gap:5px;position:relative}
+.lane{position:relative;min-width:0;min-height:0;padding:0;border-radius:7px;border:1px solid #86b09844;background:#03271e35;display:block;overflow:visible}
+.lane:hover{background:#ffffff0d}.lane.active{border-color:#ffe19e;background:#f9c86326}
+.lane .tag{position:absolute;inset:0 0 auto;height:18px;display:flex;justify-content:center;align-items:center;gap:4px;font:600 11px/1 system-ui;color:#dcf1db;font-variant-numeric:tabular-nums}
+.backs{background:repeating-linear-gradient(45deg,#325763 0 3px,#527889 3px 5px);color:white;min-width:15px;border:1px solid #97b7ba;padding:1px 2px;border-radius:3px;font-size:10px}
+.rank{position:absolute;border:1px solid #c7bda4;background:#fff9e9;color:#172f29;border-radius:4px;display:grid;place-items:center;font-family:Georgia,serif;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.rank.end{background:#ffe5a9;border-color:#ffd07a}.rank.chosen{background:#b0edda;box-shadow:inset 0 0 0 2px #328675}.empty{position:absolute;inset:0;display:grid;place-items:center;color:#aed1bc;font-size:1.4rem}
+.horizontal .tag{height:100%;width:34px;flex-direction:column;gap:2px}
+footer{flex-wrap:wrap}#status{flex-basis:100%;font-size:.86rem;color:#f9e4b7;text-align:center;min-height:1.4em}footer button{flex:1;font-size:.9rem;padding-inline:4px}
+.primary,button[aria-pressed=true]{background:#ffe1a2;color:#17372c;border-color:#f1d396}
+dialog{width:min(94vw,470px);max-height:88dvh;border-radius:16px;border:1px solid #879c85;padding:18px;background:#fff9e9;color:#15372d;overflow:auto}dialog::backdrop{background:#021d18cc}
+dialog button{color:white}dialog p{margin:.75em 0}dialog h3{margin-bottom:0}dialog h3+p{margin-top:3px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:6px;margin:12px 0}.choices button{min-height:50px;font:700 1.2rem Georgia,serif}.choices button:disabled{background:#53665c}
+.metrics{border-radius:8px;background:#e0eddf;padding:10px;font-variant-numeric:tabular-nums}.muted{font-size:.85rem;color:#426459}
+@media(max-width:390px){main{padding-inline:6px;gap:5px}#table{gap:3px}h1{font-size:1.34rem}button,select{font-size:.85rem;padding-inline:5px}.lane .tag{gap:2px;font-size:10px}.backs{min-width:12px;padding-inline:1px}}
+@media(max-height:480px) and (orientation:landscape){main{grid-template-columns:152px 1fr;grid-template-rows:auto auto 1fr;gap:5px;padding:5px 7px}#table{grid-area:1/2/4/3}.controls{grid-template-columns:1fr}h1{font-size:1.15rem}header button,footer button,select{min-height:34px;font-size:.8rem;padding:4px}footer{align-content:end}#status{font-size:.76rem}footer button{flex-basis:40%}#table{gap:3px}.horizontal .tag{flex-direction:row;gap:1px}.lane .tag{font-size:10px}}
+</style></head>
+<body><main>
+<header><h1><span>♠</span> Spider <span>·</span> Lab</h1><button id="guide">Compare</button></header>
+<div class="controls">
+<select id="layout" aria-label="Layout"><option value="fans">A · Two rows</option><option value="strip">B · Ten lanes</option><option value="fold">C · Folded piles</option><option value="across">D · Sideways</option></select>
+<select id="deal" aria-label="Position"><option value="open">Opening</option><option selected value="busy">Busy table</option><option value="tower">Long pile</option><option value="full">104 face up</option></select>
+</div>
+<section id="table" aria-label="Ten Spider lanes"></section>
+<footer><div id="status" role="status"></div><button id="inspect" aria-pressed="false">Magnify</button><button id="undo">Undo</button><button id="reset">Reset</button><button id="next" class="primary">Next view</button></footer>
+</main>
+<dialog id="sheet"><div class="row"><h2 id="title"></h2><button id="close">Close</button></div><div id="content"></div></dialog>
+<script>
+const $=id=>document.getElementById(id),table=$('table'),names=['A · Two rows','B · Ten lanes','C · Folded piles','D · Sideways'];
+const descriptions=[
+  'Keep two rows of five. Give more height to the row with the longer pile. Only tighten spacing in piles that need it. Familiar, but one very tall pile can leave tiny ranks.',
+  'Use the full height for ten lanes. The rows never compete for space. Good for long piles and landscape; the lanes can be too narrow for fingers in portrait.',
+  'Keep the familiar two rows. When a lane gets crowded, read it down the left strip, then down the right. It trades a little width for more readable ranks. Watch the column break.',
+  'Turn the table sideways. Each lane is a horizontal strip: read left to right. End cards line up at the right edge. Great for scanning the ends, but long sequences squeeze horizontally.'
+];
+const specs={
+ open:[[1,1,1,1,1,1,1,1,1,1],[5,5,5,5,4,4,4,4,4,4]],
+ busy:[[9,6,11,4,7,6,9,12,4,8],[2,3,1,4,3,2,2,1,3,2]],
+ tower:[[3,5,22,4,5,6,3,12,5,7],[2,3,1,4,3,2,2,1,3,1]],
+ full:[[10,13,8,12,9,11,8,12,11,10],[0,0,0,0,0,0,0,0,0,0]]
+};
+const rank=v=>['','A','2','3','4','5','6','7','8','9','10','J','Q','K'][v];
+const el=(tag,cls,text)=>{let e=document.createElement(tag);e.className=cls;if(text!=null)e.textContent=text;return e};
+let piles=[],history=[],source=null,inspect=false,smallest=0,message='',completed=0;
+function reset(){
+  const [lengths,backs]=specs[$('deal').value];let seed=lengths[2]*79+12;
+  const pack=Array.from({length:104},(_,i)=>1+i%13);
+  for(let i=103;i;i--){seed=(1664525*seed+1013904223)>>>0;const j=seed%(i+1);[pack[i],pack[j]]=[pack[j],pack[i]]}
+  function pull(v){return pack.splice(pack.indexOf(v),1)[0]}
+  const ends=lengths[0]>1?[[7,6,5],[8],[11,10,9],[12],[4,3],[9],[10],[5,4],[6],[7]]:[[7],[8],[11],[12],[4],[9],[10],[5],[6],[7]];
+  ends.flat().forEach(pull);
+  piles=lengths.map((n,i)=>({up:pack.splice(0,n-ends[i].length).concat(ends[i]),down:pack.splice(0,backs[i])}));
+  source=null;inspect=false;history=[];completed=0;message='';render();
+}
+function modal(title){$('title').textContent=title;$('content').replaceChildren();if(!$('sheet').open)$('sheet').showModal();$('sheet').scrollTop=0;return $('content')}
+function ordered(a,i){return a.slice(i+1).every((v,k)=>a[i+k]===v+1)}
+function choose(i,j){const p=piles[i].up;if(!ordered(p,j)){message='Only descending runs can move.';render();return}
+  source=[i,j];inspect=false;message='';render();
+}
+function zoom(i){
+  const p=piles[i],c=modal(`Lane ${i+1}`);c.append(el('p','',`${p.down.length} face down · ${p.up.length} face up. Choose a card to move it and the run below it.`));
+  const list=el('div','choices');p.up.forEach((v,j)=>{const b=el('button','',rank(v)+'♠');b.disabled=!ordered(p.up,j);b.onclick=()=>{$('sheet').close();choose(i,j)};list.append(b)});c.append(list);
+}
+function hit(i,j){
+  if(inspect){zoom(i);return}
+  if(!source){if(j!=null)choose(i,j);else zoom(i);return}
+  const [k,at]=source,a=piles[k],b=piles[i];
+  if(i===k){source=null;message='';render();return}
+  if(b.up.length&&b.up.at(-1)!==a.up[at]+1){message=`Needs ${rank(a.up[at]+1)||'an empty lane'} or an empty lane.`;if(a.up[at]===13)message='A king needs an empty lane.';render();return}
+  history.push(JSON.stringify({piles,completed}));b.up.push(...a.up.splice(at));
+  if(!a.up.length&&a.down.length)a.up.push(a.down.pop());
+  if(b.up.length>=13&&b.up.slice(-13).every((v,x)=>v===13-x)){b.up.splice(-13);completed++;if(!b.up.length&&b.down.length)b.up.push(b.down.pop())}
+  source=null;message='';render();
+}
+function render(){
+  const mode=$('layout').value,horiz=mode==='across',single=mode==='strip';
+  table.className=horiz?'horizontal':'';table.replaceChildren();
+  const gap=parseFloat(getComputedStyle(table).gap),w=table.clientWidth,h=table.clientHeight;
+  const cols=horiz?1:single?10:5;
+  const heights=[0,5].map(start=>Math.max(...piles.slice(start,start+5).map(p=>p.up.length)));
+  const ratio=Math.max(.32,Math.min(.68,heights[0]/(heights[0]+heights[1]||1)));
+  table.style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
+  table.style.gridTemplateRows=horiz?'repeat(10,minmax(0,1fr))':single?'minmax(0,1fr)':`minmax(0,${ratio}fr) minmax(0,${1-ratio}fr)`;
+  smallest=100;
+  piles.forEach((p,i)=>{
+    const lane=el('button','lane'+(source?.[0]===i?' active':''));
+    lane.setAttribute('aria-label',`Lane ${i+1}, ${p.down.length} face down, ${p.up.map(rank).join(' ')||'empty'}`);
+    const tag=el('span','tag',String(i+1));if(p.down.length)tag.append(el('span','backs',p.down.length));lane.append(tag);table.append(lane);
+    const lw=lane.clientWidth,lh=lane.clientHeight,x0=horiz?35:1,y0=horiz?1:19,W=lw-x0-1,H=lh-y0-1;
+    if(!p.up.length)lane.append(el('span','empty','+'));
+    const len=p.up.length;
+    let fold=1;
+    if(mode==='fold'){
+      const room=k=>Math.min((W/k-2)*.75,(H/Math.ceil(len/k)-2)*.86,32);
+      for(let k=2;k<=Math.min(len,Math.floor(W/18));k++)if(room(k)>room(fold)+1)fold=k;
+    }
+    const rows=Math.ceil(len/fold),cw=horiz?Math.min(W/len,H*1.65):W/fold,ch=horiz?H:Math.min(H/rows,Math.max(34,cw*.78));
+    const font=Math.min(32,(cw-2)*.75,(ch-2)*.86);
+    if(len)smallest=Math.min(smallest,font);
+    p.up.forEach((v,j)=>{
+      const card=el('span','rank'+(j===len-1?' end':'')+(source?.[0]===i&&j>=source[1]?' chosen':''),rank(v));
+      const left=horiz?x0+W-(len-j)*cw:x0+Math.floor(j/rows)*cw,top=horiz?y0:y0+(j%rows)*ch;
+      Object.assign(card.style,{left:left+'px',top:top+'px',width:cw+'px',height:ch+'px',fontSize:Math.max(3,font)+'px'});
+      card.dataset.index=j;lane.append(card);
+    });
+    lane.onclick=e=>hit(i,e.target.dataset.index!=null?Number(e.target.dataset.index):null);
+  });
+  $('undo').disabled=!history.length;$('inspect').setAttribute('aria-pressed',String(inspect));$('inspect').textContent=inspect?'Cancel':'Magnify';
+  $('status').textContent=message||(inspect?'Tap a lane to enlarge it.':source?`Lane ${source[0]+1} selected · Tap a destination or tap again to cancel.`:`${piles.reduce((a,p)=>a+p.up.length,0)} face up · ${Math.floor(smallest)} px min. rank · Tap a card or Magnify`);
+}
+$('close').onclick=()=>$('sheet').close();
+$('guide').onclick=()=>{
+  const c=modal('Ten lanes, one screen');
+  c.append(el('p','','Compare the same one-suit Spider position in four views. Switch layouts mid-move. These are layout studies, not full games: use Reset to restore a sample. Blue badges count face-down cards. Gold marks the end of each pile.'));
+  c.append(el('p','metrics',`${table.clientWidth} × ${table.clientHeight} px table · smallest rank ${Math.floor(smallest)} px. Fit is not the same as legibility. Magnify opens a larger lane picker.`));
+  c.append(el('p','','Try Busy table: move the 7–6–5 from lane 1 onto the 8 in lane 2. Then try Long pile and compare lane 3. The samples are constructed stress tests, not recorded deals.'));
+  descriptions.forEach((text,i)=>{const b=el('button','',names[i]);b.onclick=()=>{$('layout').selectedIndex=i;$('sheet').close();render()};c.append(b,el('p','',text))});
+  c.append(el('p','muted','My pick: C for portrait, D for wide screens. B is worth trying if you prefer uninterrupted vertical piles. Keep the magnifier available when tightly packed cards are too small for direct tapping.'));
+};
+$('undo').onclick=()=>{const prev=JSON.parse(history.pop());piles=prev.piles;completed=prev.completed;source=null;message='';render()};
+$('inspect').onclick=()=>{inspect=!inspect;source=null;message='';render()};
+$('deal').onchange=$('reset').onclick=reset;
+$('layout').onchange=()=>{message='';render()};
+$('next').onclick=()=>{$('layout').selectedIndex=($('layout').selectedIndex+1)%4;render()};
+reset();new ResizeObserver(render).observe(table);
+</script></body></html>
